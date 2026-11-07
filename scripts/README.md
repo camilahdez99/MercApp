@@ -18,6 +18,7 @@ En el dashboard de Supabase → **SQL Editor** → pegar y ejecutar cada archivo
 | 8 | `08_realtime.sql` | Publica `lista_items`, `listas` y `notificaciones` en Realtime |
 | 9 | `09_semilla.sql` | 12 categorías |
 | — | `10_alertas_semana7.sql` | **Solo en la semana 7**, cuando exista la Edge Function `enviar-alertas` (pg_net, pg_cron, Vault) |
+| 11 | `11_correcciones_advisors.sql` | Correcciones de los advisors (search_path de `fn_tocar_lista_item`, permisos de ejecución de las funciones, políticas con `(select auth.uid())`, índices de llaves foráneas). Corre después de 01–09 y es idempotente; equivale a la migración `20261026000100` |
 | — | `99_verificacion.sql` | Consultas de solo lectura para confirmar que todo quedó creado |
 
 Los scripts 01–09 asumen una base vacía: si uno falla a mitad, lo más simple es
@@ -34,6 +35,15 @@ supabase migration new semilla_categorias # pegar 09
 supabase db push
 ```
 
+Correspondencia con `supabase/migrations/`:
+
+| Migración | Scripts |
+| --- | --- |
+| `20261019000000_esquema_inicial.sql` | 01 a 08 |
+| `20261019000100_semilla_categorias.sql` | 09 |
+| `20261026000000_alertas_corregidas.sql` | 10 |
+| `20261026000100_correcciones_advisors.sql` | 11 |
+
 ## Ajustes frente a BACKEND_SCHEMA.md
 
 Validados en Postgres 16 (PGlite) con pruebas de RLS entre dos hogares.
@@ -46,3 +56,4 @@ Validados en Postgres 16 (PGlite) con pruebas de RLS entre dos hogares.
 6. **Índices extra:** `hogar_miembros(usuario_id)` (lo usa `es_miembro` en cada consulta), `promociones(producto_id)`, `compra_items(producto_id)`, `invitaciones(hogar_id)`.
 7. **Storage:** el bucket se crea por SQL con límite de 5 MB y solo imágenes.
 8. **Alertas:** la llamada HTTP quedó en `fn_llamar_enviar_alertas(jsonb)`, reutilizada por el trigger y por el `pg_cron` diario. `pg_net` y `pg_cron` se habilitan solo en la semana 7.
+9. **Correcciones de advisors (`11_correcciones_advisors.sql`):** `search_path` fijo en `fn_tocar_lista_item`, `revoke` de ejecución a `anon` (y a `authenticated` en las funciones de trigger), políticas con `(select auth.uid())` y 19 índices para llaves foráneas.

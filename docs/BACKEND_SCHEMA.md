@@ -3,6 +3,12 @@
 > Versión 2 (2026-10-15) — diseño de la semana 2. Este documento es el **diseño**;
 > la creación real se hace en la semana 3 como migraciones de Supabase CLI
 > (`supabase migration new <nombre>`), nunca editando el esquema a mano.
+>
+> **Actualización (2026-11-06):** este documento se alineó con lo implementado en
+> `scripts/01`–`11` y `supabase/migrations/` (4 migraciones). Donde el SQL de abajo
+> difiere del diseño original de la versión 2, manda lo implementado; los ajustes
+> están listados en los cambios 16 a 23. Los nombres de tablas, columnas y
+> restricciones no cambiaron.
 
 La unidad central es el **hogar**: tiendas, catálogo de productos, listas, promociones, precios y compras pertenecen a un hogar. Un usuario puede pertenecer a **varios hogares** y trabaja con uno a la vez (`perfiles.hogar_activo_id`). RLS filtra todo por membresía en `hogar_miembros` mediante la función `es_miembro()`.
 
@@ -24,6 +30,14 @@ La unidad central es el **hogar**: tiendas, catálogo de productos, listas, prom
 | 13 | Triggers de consistencia (mismo hogar, unidad compatible con el grupo) | Evitar mezclar datos entre hogares y grupos no comparables |
 | 14 | `notificaciones.promocion_id` | La alerta de promo debe abrir la promoción (APP_FLOW §7) |
 | 15 | Trigger de alertas sin URL quemada | La URL y la llave se leen de Supabase Vault (se implementa en la semana 7) |
+| 16 | Triggers de validación `security definer` + `is distinct from`; validaciones nuevas `fn_validar_lista_item`, `fn_validar_compra_item`, `fn_validar_tienda_hogar` | Con RLS, un registro de otro hogar es invisible para el usuario: la consulta devolvía `NULL` y `NULL <> x` no lanzaba la excepción |
+| 17 | `on delete set null` en `lista_items.producto_preferido_id / producto_asignado_id / tienda_asignada_id`; `on delete cascade` en `invitaciones.creado_por` | Antes impedían borrar un producto, una tienda o un usuario |
+| 18 | Políticas RLS `to authenticated` y `(select auth.uid())`; permisos de tabla y de ejecución explícitos | Advisors de Supabase (0003, 0028, 0029): `anon` no recibe nada y `auth.uid()` se evalúa una vez por consulta |
+| 19 | `crear_hogar` con `trim` y rechazo de nombre vacío; `unirse_hogar` con `upper(trim())` | Nombres con espacios y códigos pegados con espacios o en minúsculas |
+| 20 | Índices adicionales, incluidos los de llaves foráneas (scripts 05 y 11) | Advisor 0001 y consultas de `es_miembro()` |
+| 21 | Bucket `etiquetas` creado por SQL con límite de 5 MB y tipos MIME de imagen | Script 07 |
+| 22 | `fn_llamar_enviar_alertas(jsonb)` como paso intermedio; sin secretos en Vault solo emite `warning` | Registrar un precio nunca falla por culpa de las alertas |
+| 23 | `pg_trgm` y `pg_net` en el esquema `extensions`; `pg_net` y `pg_cron` se habilitan en el script 10 | Advisor 0014 |
 
 ## 0. Diagrama entidad-relación
 
@@ -143,10 +157,15 @@ erDiagram
 ## 1. Extensiones
 
 ```sql
-create extension if not exists pg_trgm;   -- búsqueda por similitud de nombre
-create extension if not exists pg_net;    -- llamadas HTTP desde triggers (semana 7)
-create extension if not exists pg_cron;   -- revisión diaria de promos (semana 7)
+-- scripts/01_extensiones.sql
+create extension if not exists pg_trgm with schema extensions;   -- búsqueda por similitud de nombre
+
+-- scripts/10_alertas_semana7.sql (semana 7): se habilitan ahí, no en el script 01
+create extension if not exists pg_net  with schema extensions;   -- llamadas HTTP desde triggers
+create extension if not exists pg_cron;                           -- revisión diaria de promos
 ```
+
+Las funciones de `pg_net` siguen en el esquema `net`; los operadores de `pg_trgm` se referencian como `extensions.gin_trgm_ops`.
 
 ## 2. Tablas
 
@@ -178,7 +197,7 @@ create table hogar_miembros (
 create table invitaciones (
   codigo text primary key check (codigo ~ '^[A-Z0-9]{6}$'),
   hogar_id uuid not null references hogares(id) on delete cascade,
-  creado_por uuid not null references perfiles(id),
+  creado_por uuid not null references perfiles(id) on delete cascade,
   expira_en timestamptz not null default now() + interval '7 days'
 );
 
@@ -282,10 +301,10 @@ create table lista_items (
   grupo_id uuid not null references grupos_equivalencia(id),
   cantidad numeric not null default 1 check (cantidad > 0),
   unidad text check (unidad in ('g','kg','ml','l','und')),  -- null = 'cantidad' empaques de la presentación elegida
-  producto_preferido_id uuid references productos(id),     -- opcional: el usuario fija marca/presentación
+  producto_preferido_id uuid references productos(id) on delete set null,  -- opcional: el usuario fija marca/presentación
   -- resultado del optimizador
-  producto_asignado_id uuid references productos(id),
-  tienda_asignada_id uuid references tiendas(id),
+  producto_asignado_id uuid references productos(id) on delete set null,
+  tienda_asignada_id uuid references tiendas(id) on delete set null,
   unidades_a_comprar integer check (unidades_a_comprar > 0),
   precio_estimado numeric check (precio_estimado >= 0),
   promocion_id uuid references promociones(id) on delete set null,
@@ -342,22 +361,24 @@ create table compra_items (
 
 ## 3. Funciones de apoyo y triggers de consistencia
 
+Todas las funciones se crean en `public` (`scripts/03_funciones_y_triggers.sql`) con `set search_path = public`. Las de validación y las de membresía son `security definer`.
+
 ```sql
 -- ¿El usuario actual es miembro de este hogar? (security definer evita recursión de RLS)
-create or replace function es_miembro(p_hogar uuid) returns boolean
+create or replace function public.es_miembro(p_hogar uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from hogar_miembros
                  where hogar_id = p_hogar and usuario_id = auth.uid());
 $$;
 
-create or replace function es_admin(p_hogar uuid) returns boolean
+create or replace function public.es_admin(p_hogar uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from hogar_miembros
                  where hogar_id = p_hogar and usuario_id = auth.uid() and rol = 'admin');
 $$;
 
 -- Crea el perfil cuando alguien se registra en Auth
-create or replace function fn_nuevo_usuario() returns trigger
+create or replace function public.fn_nuevo_usuario() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   insert into perfiles (id, nombre)
@@ -368,15 +389,17 @@ $$;
 
 create trigger trg_nuevo_usuario
 after insert on auth.users
-for each row execute function fn_nuevo_usuario();
+for each row execute function public.fn_nuevo_usuario();
 
--- Crear hogar: inserta el hogar, agrega al creador como admin y lo deja como hogar activo
-create or replace function crear_hogar(p_nombre text) returns uuid
+-- Crear hogar: inserta el hogar, agrega al creador como admin y lo deja como hogar activo.
+-- Rechaza nombres vacíos y guarda el nombre sin espacios sobrantes (trim).
+create or replace function public.crear_hogar(p_nombre text) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
   if auth.uid() is null then raise exception 'no autenticado'; end if;
-  insert into hogares (nombre) values (p_nombre) returning id into v_id;
+  if coalesce(trim(p_nombre), '') = '' then raise exception 'el nombre del hogar es obligatorio'; end if;
+  insert into hogares (nombre) values (trim(p_nombre)) returning id into v_id;
   insert into hogar_miembros (hogar_id, usuario_id, rol) values (v_id, auth.uid(), 'admin');
   update perfiles set hogar_activo_id = v_id where id = auth.uid();
   return v_id;
@@ -384,7 +407,7 @@ end;
 $$;
 
 -- Generar código de invitación de 6 caracteres (solo miembros del hogar)
-create or replace function generar_invitacion(p_hogar uuid) returns text
+create or replace function public.generar_invitacion(p_hogar uuid) returns text
 language plpgsql security definer set search_path = public as $$
 declare v_codigo text;
 begin
@@ -398,14 +421,15 @@ begin
 end;
 $$;
 
--- Unirse con un código (el invitado aún no es miembro, por eso security definer)
-create or replace function unirse_hogar(p_codigo text) returns uuid
+-- Unirse con un código (el invitado aún no es miembro, por eso security definer).
+-- Acepta el código con espacios o en minúsculas: upper(trim()).
+create or replace function public.unirse_hogar(p_codigo text) returns uuid
 language plpgsql security definer set search_path = public as $$
 declare v_hogar uuid;
 begin
   if auth.uid() is null then raise exception 'no autenticado'; end if;
   select hogar_id into v_hogar from invitaciones
-   where codigo = upper(p_codigo) and expira_en > now();
+   where codigo = upper(trim(p_codigo)) and expira_en > now();
   if v_hogar is null then raise exception 'código inválido o vencido'; end if;
   insert into hogar_miembros (hogar_id, usuario_id) values (v_hogar, auth.uid())
   on conflict do nothing;
@@ -413,14 +437,20 @@ begin
   return v_hogar;
 end;
 $$;
+```
 
+### Triggers de consistencia
+
+Las funciones de validación son **`security definer`** y comparan con **`is distinct from`**. Con RLS activa, un grupo, producto o tienda de otro hogar es invisible para el usuario: la consulta del trigger devolvía `NULL`, `NULL <> x` no es verdadero y la validación no saltaba (se podía registrar un precio con un producto ajeno si se conocía su id).
+
+```sql
 -- El producto debe usar una unidad compatible con su grupo y ser del mismo hogar
-create or replace function fn_validar_producto() returns trigger
-language plpgsql as $$
+create or replace function public.fn_validar_producto() returns trigger
+language plpgsql security definer set search_path = public as $$
 declare v_tipo text; v_hogar uuid;
 begin
   select tipo_medida, hogar_id into v_tipo, v_hogar from grupos_equivalencia where id = new.grupo_id;
-  if v_hogar <> new.hogar_id then raise exception 'el grupo pertenece a otro hogar'; end if;
+  if v_hogar is distinct from new.hogar_id then raise exception 'el grupo pertenece a otro hogar'; end if;
   if (v_tipo = 'peso'    and new.unidad not in ('g','kg'))
   or (v_tipo = 'volumen' and new.unidad not in ('ml','l'))
   or (v_tipo = 'unidad'  and new.unidad <> 'und') then
@@ -431,29 +461,96 @@ end;
 $$;
 
 create trigger trg_validar_producto
-before insert or update on productos
-for each row execute function fn_validar_producto();
+before insert or update on public.productos
+for each row execute function public.fn_validar_producto();
 
 -- Precios y promociones: el producto y la tienda deben ser del mismo hogar
-create or replace function fn_validar_mismo_hogar() returns trigger
-language plpgsql as $$
+create or replace function public.fn_validar_mismo_hogar() returns trigger
+language plpgsql security definer set search_path = public as $$
 begin
   if (select hogar_id from productos where id = new.producto_id)
-     <> (select hogar_id from tiendas where id = new.tienda_id) then
+     is distinct from (select hogar_id from tiendas where id = new.tienda_id) then
     raise exception 'producto y tienda pertenecen a hogares distintos';
   end if;
   return new;
 end;
 $$;
 
-create trigger trg_precios_mismo_hogar before insert or update on precios
-for each row execute function fn_validar_mismo_hogar();
-create trigger trg_promos_mismo_hogar before insert or update on promociones
-for each row execute function fn_validar_mismo_hogar();
+create trigger trg_precios_mismo_hogar before insert or update on public.precios
+for each row execute function public.fn_validar_mismo_hogar();
+create trigger trg_promos_mismo_hogar before insert or update on public.promociones
+for each row execute function public.fn_validar_mismo_hogar();
 
--- lista_items: marca de última edición para Realtime (last-write-wins)
-create or replace function fn_tocar_lista_item() returns trigger
-language plpgsql as $$
+-- Ítems de lista: grupo, productos (preferido, asignado, sustituto), tienda y promoción
+-- del mismo hogar que la lista
+create or replace function public.fn_validar_lista_item() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_hogar uuid;
+begin
+  select hogar_id into v_hogar from listas where id = new.lista_id;
+  if (select hogar_id from grupos_equivalencia where id = new.grupo_id) is distinct from v_hogar
+  or (new.producto_preferido_id is not null and
+      (select hogar_id from productos where id = new.producto_preferido_id) is distinct from v_hogar)
+  or (new.producto_asignado_id is not null and
+      (select hogar_id from productos where id = new.producto_asignado_id) is distinct from v_hogar)
+  or (new.sustituto_id is not null and
+      (select hogar_id from productos where id = new.sustituto_id) is distinct from v_hogar)
+  or (new.tienda_asignada_id is not null and
+      (select hogar_id from tiendas where id = new.tienda_asignada_id) is distinct from v_hogar)
+  or (new.promocion_id is not null and
+      (select t.hogar_id from promociones p join tiendas t on t.id = p.tienda_id
+        where p.id = new.promocion_id) is distinct from v_hogar) then
+    raise exception 'el ítem referencia datos de otro hogar';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_validar_lista_item before insert or update on public.lista_items
+for each row execute function public.fn_validar_lista_item();
+
+-- Ítems de compra: producto y promoción del mismo hogar que la compra
+create or replace function public.fn_validar_compra_item() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_hogar uuid;
+begin
+  select hogar_id into v_hogar from compras where id = new.compra_id;
+  if (select hogar_id from productos where id = new.producto_id) is distinct from v_hogar
+  or (new.promocion_id is not null and
+      (select t.hogar_id from promociones p join tiendas t on t.id = p.tienda_id
+        where p.id = new.promocion_id) is distinct from v_hogar) then
+    raise exception 'el ítem de compra referencia datos de otro hogar';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_validar_compra_item before insert or update on public.compra_items
+for each row execute function public.fn_validar_compra_item();
+
+-- Compras: la tienda y la lista (si las hay) deben ser del mismo hogar de la compra
+create or replace function public.fn_validar_tienda_hogar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.tienda_id is not null and
+     (select hogar_id from tiendas where id = new.tienda_id) is distinct from new.hogar_id then
+    raise exception 'la tienda pertenece a otro hogar';
+  end if;
+  if new.lista_id is not null and
+     (select hogar_id from listas where id = new.lista_id) is distinct from new.hogar_id then
+    raise exception 'la lista pertenece a otro hogar';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger trg_validar_compra before insert or update on public.compras
+for each row execute function public.fn_validar_tienda_hogar();
+
+-- lista_items: marca de última edición para Realtime (last-write-wins).
+-- search_path fijo desde el script 11 (advisor 0011).
+create or replace function public.fn_tocar_lista_item() returns trigger
+language plpgsql set search_path = public as $$
 begin
   new.actualizado_en := now();
   new.actualizado_por := coalesce(auth.uid(), new.actualizado_por);
@@ -461,8 +558,33 @@ begin
 end;
 $$;
 
-create trigger trg_tocar_lista_item before update on lista_items
-for each row execute function fn_tocar_lista_item();
+create trigger trg_tocar_lista_item before update on public.lista_items
+for each row execute function public.fn_tocar_lista_item();
+```
+
+### Permisos de ejecución
+
+```sql
+-- RPC de hogares: solo usuarios autenticados (script 03; se repite en el 11)
+revoke execute on function public.crear_hogar(text)        from public, anon;
+revoke execute on function public.generar_invitacion(uuid) from public, anon;
+revoke execute on function public.unirse_hogar(text)       from public, anon;
+grant  execute on function public.crear_hogar(text)        to authenticated;
+grant  execute on function public.generar_invitacion(uuid) to authenticated;
+grant  execute on function public.unirse_hogar(text)       to authenticated;
+
+-- Script 11: las usan las políticas de RLS y Storage, solo authenticated
+revoke execute on function public.es_miembro(uuid) from public, anon;
+revoke execute on function public.es_admin(uuid)   from public, anon;
+grant  execute on function public.es_miembro(uuid) to authenticated;
+grant  execute on function public.es_admin(uuid)   to authenticated;
+
+-- Script 11: funciones de trigger; nadie las llama por la API (los triggers se disparan igual).
+-- Una sentencia por función: fn_nuevo_usuario, fn_validar_producto, fn_validar_mismo_hogar,
+-- fn_validar_lista_item, fn_validar_compra_item, fn_validar_tienda_hogar, fn_tocar_lista_item
+revoke execute on function public.fn_nuevo_usuario()        from public, anon, authenticated;
+revoke execute on function public.fn_validar_producto()     from public, anon, authenticated;
+-- ... (igual para las demás)
 ```
 
 ## 4. Vistas (cálculo, no almacenamiento)
@@ -536,6 +658,8 @@ Las vistas de "productos más comprados", "tiendas más usadas", "productos que 
 
 ## 5. Row Level Security
 
+La RLS se activa en `scripts/02_tablas.sql`, junto con cada tabla; las políticas están en `scripts/06_rls_y_permisos.sql`. Todas son **`to authenticated`**. En las que comparan con el usuario actual se usa el wrapper **`(select auth.uid())`** (script 11, advisor 0003), para que se evalúe una vez por consulta y no por fila.
+
 ```sql
 alter table hogares             enable row level security;
 alter table perfiles            enable row level security;
@@ -555,121 +679,181 @@ alter table compras             enable row level security;
 alter table compra_items        enable row level security;
 
 -- Hogares: se crean con crear_hogar(); los miembros ven, el admin edita/borra
-create policy hogares_select on hogares for select using (es_miembro(id));
-create policy hogares_update on hogares for update using (es_admin(id)) with check (es_admin(id));
-create policy hogares_delete on hogares for delete using (es_admin(id));
+create policy hogares_select on hogares for select to authenticated using (es_miembro(id));
+create policy hogares_update on hogares for update to authenticated
+  using (es_admin(id)) with check (es_admin(id));
+create policy hogares_delete on hogares for delete to authenticated using (es_admin(id));
 
 -- Perfiles: ves el tuyo y el de quienes comparten hogar contigo; solo editas el tuyo
-create policy perfiles_select on perfiles for select using (
-  id = auth.uid() or exists (
+create policy perfiles_select on perfiles for select to authenticated using (
+  id = (select auth.uid()) or exists (
     select 1 from hogar_miembros m where m.usuario_id = perfiles.id and es_miembro(m.hogar_id)));
-create policy perfiles_update on perfiles for update
-  using (id = auth.uid())
-  with check (id = auth.uid() and (hogar_activo_id is null or es_miembro(hogar_activo_id)));
+create policy perfiles_update on perfiles for update to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()) and (hogar_activo_id is null or es_miembro(hogar_activo_id)));
 
 -- Miembros: se insertan solo vía crear_hogar()/unirse_hogar(); puedes salirte o el admin te saca
-create policy miembros_select on hogar_miembros for select using (es_miembro(hogar_id));
-create policy miembros_delete on hogar_miembros for delete
-  using (usuario_id = auth.uid() or es_admin(hogar_id));
+create policy miembros_select on hogar_miembros for select to authenticated
+  using (es_miembro(hogar_id));
+create policy miembros_delete on hogar_miembros for delete to authenticated
+  using (usuario_id = (select auth.uid()) or es_admin(hogar_id));
 
 -- Invitaciones: se crean con generar_invitacion(); los miembros las ven y borran
-create policy invitaciones_select on invitaciones for select using (es_miembro(hogar_id));
-create policy invitaciones_delete on invitaciones for delete using (es_miembro(hogar_id));
+create policy invitaciones_select on invitaciones for select to authenticated
+  using (es_miembro(hogar_id));
+create policy invitaciones_delete on invitaciones for delete to authenticated
+  using (es_miembro(hogar_id));
 
--- Categorías: lectura para cualquier usuario autenticado (la semilla la carga la migración)
+-- Categorías: lectura para cualquier usuario autenticado (la semilla la carga 09_semilla.sql)
 create policy categorias_select on categorias for select to authenticated using (true);
 
 -- Tablas con hogar_id directo: los miembros hacen todo
-create policy tiendas_all on tiendas for all
+create policy tiendas_all on tiendas for all to authenticated
   using (es_miembro(hogar_id)) with check (es_miembro(hogar_id));
-create policy grupos_all on grupos_equivalencia for all
+create policy grupos_all on grupos_equivalencia for all to authenticated
   using (es_miembro(hogar_id)) with check (es_miembro(hogar_id));
-create policy productos_all on productos for all
+create policy productos_all on productos for all to authenticated
   using (es_miembro(hogar_id)) with check (es_miembro(hogar_id));
-create policy listas_all on listas for all
+create policy listas_all on listas for all to authenticated
   using (es_miembro(hogar_id)) with check (es_miembro(hogar_id));
-create policy compras_all on compras for all
+create policy compras_all on compras for all to authenticated
   using (es_miembro(hogar_id)) with check (es_miembro(hogar_id));
 
 -- Precios: historial inmutable -> solo leer e insertar (y borrar un registro equivocado)
-create policy precios_select on precios for select
+create policy precios_select on precios for select to authenticated
   using (es_miembro((select hogar_id from tiendas t where t.id = tienda_id)));
-create policy precios_insert on precios for insert
+create policy precios_insert on precios for insert to authenticated
   with check (es_miembro((select hogar_id from tiendas t where t.id = tienda_id))
-              and registrado_por = auth.uid());
-create policy precios_delete on precios for delete
+              and registrado_por = (select auth.uid()));
+create policy precios_delete on precios for delete to authenticated
   using (es_miembro((select hogar_id from tiendas t where t.id = tienda_id)));
 
 -- Promociones: por el hogar de la tienda
-create policy promociones_all on promociones for all
+create policy promociones_all on promociones for all to authenticated
   using (es_miembro((select hogar_id from tiendas t where t.id = tienda_id)))
   with check (es_miembro((select hogar_id from tiendas t where t.id = tienda_id)));
 
 -- Ítems: por el hogar de la lista / compra
-create policy lista_items_all on lista_items for all
+create policy lista_items_all on lista_items for all to authenticated
   using (es_miembro((select hogar_id from listas l where l.id = lista_id)))
   with check (es_miembro((select hogar_id from listas l where l.id = lista_id)));
-create policy compra_items_all on compra_items for all
+create policy compra_items_all on compra_items for all to authenticated
   using (es_miembro((select hogar_id from compras c where c.id = compra_id)))
   with check (es_miembro((select hogar_id from compras c where c.id = compra_id)));
 
 -- Alertas y notificaciones: personales
-create policy alertas_all on alertas_config for all
-  using (usuario_id = auth.uid()) with check (usuario_id = auth.uid());
-create policy notificaciones_select on notificaciones for select using (usuario_id = auth.uid());
-create policy notificaciones_update on notificaciones for update
-  using (usuario_id = auth.uid()) with check (usuario_id = auth.uid());
+create policy alertas_all on alertas_config for all to authenticated
+  using (usuario_id = (select auth.uid())) with check (usuario_id = (select auth.uid()));
+create policy notificaciones_select on notificaciones for select to authenticated
+  using (usuario_id = (select auth.uid()));
+create policy notificaciones_update on notificaciones for update to authenticated
+  using (usuario_id = (select auth.uid())) with check (usuario_id = (select auth.uid()));
 -- notificaciones se insertan solo desde la Edge Function enviar-alertas (service role, salta RLS)
+```
+
+### Permisos de tabla
+
+La RLS decide qué filas; los `grant` deciden si el rol puede tocar la tabla. Son explícitos porque los proyectos nuevos de Supabase pueden no exponer automáticamente las tablas de `public`. `anon` no recibe nada: la app siempre trabaja con sesión iniciada.
+
+```sql
+revoke all on all tables in schema public from anon;
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant select on v_precio_actual, v_historial_resumen,
+                v_promociones_vigentes, v_estadisticas_mes to authenticated;
 ```
 
 ## 6. Storage
 
-- Bucket privado `etiquetas`. Ruta de cada foto: `{hogar_id}/{uuid}.jpg`.
-- Política: un usuario lee/sube un objeto solo si es miembro del hogar del primer segmento de la ruta.
+- Bucket privado `etiquetas`, creado por SQL (`scripts/07_storage.sql`) con **límite de 5 MB por foto** (`5242880` bytes) y solo estos tipos MIME: `image/jpeg`, `image/png`, `image/webp` e `image/heic`. Ruta de cada foto: `{hogar_id}/{uuid}.jpg`.
+- Política: un usuario lee/sube/borra un objeto solo si es miembro del hogar del primer segmento de la ruta.
 
 ```sql
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('etiquetas', 'etiquetas', false, 5242880,             -- 5 MB por foto
+        array['image/jpeg','image/png','image/webp','image/heic'])
+on conflict (id) do nothing;
+
 create policy etiquetas_rw on storage.objects for all to authenticated
-  using (bucket_id = 'etiquetas' and es_miembro(((storage.foldername(name))[1])::uuid))
-  with check (bucket_id = 'etiquetas' and es_miembro(((storage.foldername(name))[1])::uuid));
+  using (bucket_id = 'etiquetas'
+         and public.es_miembro(((storage.foldername(name))[1])::uuid))
+  with check (bucket_id = 'etiquetas'
+              and public.es_miembro(((storage.foldername(name))[1])::uuid));
 ```
 
 - La app muestra fotos con URL firmada de corta duración (`createSignedUrl`, ~60 s).
 
 ## 7. Alertas automáticas (se implementa en la semana 7)
 
-Diseño: un trigger `after insert on precios` y un `pg_cron` diario llaman a la Edge Function `enviar-alertas` con `pg_net`. **La URL del proyecto y la llave no se escriben en el SQL**: se guardan en Supabase Vault y el trigger las lee de ahí.
+Implementado en `scripts/10_alertas_semana7.sql` (migración `20261026000000_alertas_corregidas.sql`). Un trigger `after insert on precios` y un `pg_cron` diario llaman a la Edge Function `enviar-alertas` con `pg_net`. **La URL del proyecto y la llave no se escriben en el SQL**: se guardan en Supabase Vault (`url_enviar_alertas` y `service_role_key`) y la función las lee de ahí.
+
+La llamada HTTP está en un paso intermedio, `fn_llamar_enviar_alertas(jsonb)`, que reutilizan el trigger y el cron:
+
+- **Sin secretos en Vault** solo emite un `warning` y regresa: no lanza error, así que **no bloquea los inserts en `precios`**.
+- Cualquier error al encolar la llamada HTTP también se captura como `warning` por la misma razón.
+- `fn_llamar_enviar_alertas` y `fn_revisar_alertas` no se pueden llamar por la API (`revoke execute ... from public, anon, authenticated`).
+- El script es idempotente: si `pg_net` había quedado en `public`, lo reinstala en `extensions`.
 
 ```sql
-create or replace function fn_revisar_alertas() returns trigger
+create or replace function public.fn_llamar_enviar_alertas(p_body jsonb) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  v_url   text;
+  v_llave text;
+begin
+  select decrypted_secret into v_url   from vault.decrypted_secrets where name = 'url_enviar_alertas';
+  select decrypted_secret into v_llave from vault.decrypted_secrets where name = 'service_role_key';
+
+  if v_url is null or v_llave is null then
+    raise warning 'alertas: faltan secretos en Vault (url_enviar_alertas / service_role_key); se omite la llamada';
+    return;
+  end if;
+
+  perform net.http_post(
+    url     := v_url,
+    headers := jsonb_build_object('Content-Type', 'application/json',
+                                  'Authorization', 'Bearer ' || v_llave),
+    body    := p_body
+  );
+exception when others then
+  raise warning 'alertas: no se pudo encolar la llamada a enviar-alertas: %', sqlerrm;
+end;
+$$;
+
+create or replace function public.fn_revisar_alertas() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  perform net.http_post(
-    url     := (select decrypted_secret from vault.decrypted_secrets where name = 'url_enviar_alertas'),
-    headers := jsonb_build_object(
-                 'Content-Type', 'application/json',
-                 'Authorization', 'Bearer ' ||
-                   (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key')),
-    body    := jsonb_build_object('precio_id', new.id)
-  );
+  perform fn_llamar_enviar_alertas(jsonb_build_object('precio_id', new.id));
   return new;
 end;
 $$;
 
-create trigger trg_precio_nuevo
-after insert on precios
-for each row execute function fn_revisar_alertas();
+revoke execute on function public.fn_llamar_enviar_alertas(jsonb) from public, anon, authenticated;
+revoke execute on function public.fn_revisar_alertas()            from public, anon, authenticated;
 
--- Diario a las 8:00 (hora del servidor, UTC): promociones por vencer
--- select cron.schedule('revisar-promos-por-vencer', '0 13 * * *', $$ ... mismo patrón con {"tipo":"promo_por_vencer"} $$);
--- 13:00 UTC = 8:00 hora Colombia
+create trigger trg_precio_nuevo
+after insert on public.precios
+for each row execute function public.fn_revisar_alertas();
+
+-- Diario a las 13:00 UTC (= 8:00 hora Colombia): promociones por vencer.
+-- cron.schedule con el mismo nombre reemplaza el job si ya existe.
+select cron.schedule(
+  'revisar-promos-por-vencer',
+  '0 13 * * *',
+  $$ select public.fn_llamar_enviar_alertas('{"tipo":"promo_por_vencer"}'::jsonb) $$
+);
 ```
 
 ## 8. Índices
 
+Script 05 (índices de consulta) y script 11 (índices para llaves foráneas, advisor 0001; los borrados en cascada y los joins los usan).
+
 ```sql
+-- scripts/05_indices.sql
 create index idx_precios_producto_tienda_fecha on precios(producto_id, tienda_id, fecha desc);
 create index idx_precios_tienda on precios(tienda_id);
 create index idx_promociones_tienda_fechas on promociones(tienda_id, inicio, fin);
+create index idx_promociones_producto on promociones(producto_id);
 create index idx_lista_items_lista on lista_items(lista_id);
 create index idx_tiendas_hogar on tiendas(hogar_id);
 create index idx_productos_hogar on productos(hogar_id);
@@ -678,11 +862,36 @@ create index idx_grupos_hogar on grupos_equivalencia(hogar_id);
 create index idx_listas_hogar on listas(hogar_id);
 create index idx_compras_hogar_fecha on compras(hogar_id, fecha);
 create index idx_compra_items_compra on compra_items(compra_id);
+create index idx_compra_items_producto on compra_items(producto_id);
 create index idx_notificaciones_usuario on notificaciones(usuario_id, leida);
+create index idx_hogar_miembros_usuario on hogar_miembros(usuario_id);  -- es_miembro() por usuario
+create index idx_invitaciones_hogar on invitaciones(hogar_id);
 create unique index uq_productos_codigo_barras on productos(hogar_id, codigo_barras)
   where codigo_barras is not null;
-create index idx_productos_nombre_trgm on productos using gin (nombre gin_trgm_ops);
-create index idx_grupos_nombre_trgm on grupos_equivalencia using gin (nombre gin_trgm_ops);
+-- Búsqueda por similitud (pg_trgm vive en el esquema extensions en Supabase)
+create index idx_productos_nombre_trgm on productos using gin (nombre extensions.gin_trgm_ops);
+create index idx_grupos_nombre_trgm on grupos_equivalencia using gin (nombre extensions.gin_trgm_ops);
+
+-- scripts/11_correcciones_advisors.sql (llaves foráneas sin índice)
+create index if not exists idx_perfiles_hogar_activo        on perfiles(hogar_activo_id);
+create index if not exists idx_invitaciones_creado_por      on invitaciones(creado_por);
+create index if not exists idx_grupos_categoria             on grupos_equivalencia(categoria_id);
+create index if not exists idx_precios_registrado_por       on precios(registrado_por);
+create index if not exists idx_promociones_creado_por       on promociones(creado_por);
+create index if not exists idx_listas_creada_por            on listas(creada_por);
+create index if not exists idx_lista_items_grupo            on lista_items(grupo_id);
+create index if not exists idx_lista_items_preferido        on lista_items(producto_preferido_id);
+create index if not exists idx_lista_items_asignado         on lista_items(producto_asignado_id);
+create index if not exists idx_lista_items_tienda           on lista_items(tienda_asignada_id);
+create index if not exists idx_lista_items_promocion        on lista_items(promocion_id);
+create index if not exists idx_lista_items_sustituto        on lista_items(sustituto_id);
+create index if not exists idx_lista_items_actualizado_por  on lista_items(actualizado_por);
+create index if not exists idx_notificaciones_producto      on notificaciones(producto_id);
+create index if not exists idx_notificaciones_promocion     on notificaciones(promocion_id);
+create index if not exists idx_compras_lista                on compras(lista_id);
+create index if not exists idx_compras_tienda               on compras(tienda_id);
+create index if not exists idx_compras_registrada_por       on compras(registrada_por);
+create index if not exists idx_compra_items_promocion       on compra_items(promocion_id);
 ```
 
 ## 9. Datos semilla (en la migración de la semana 3)
