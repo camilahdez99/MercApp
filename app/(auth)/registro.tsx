@@ -44,6 +44,11 @@ export default function Registro() {
       );
     }
 
+    // Correo ya registrado: Supabase responde 200 sin enviar nada e identities viene vacío.
+    if (data.user?.identities?.length === 0) {
+      return fallar('Ese correo ya tiene una cuenta. Inicia sesión.');
+    }
+
     // Con confirmación por código: no hay sesión → pedimos el código.
     if (!data.session) {
       toast.success('Te enviamos un código a tu correo.');
