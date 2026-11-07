@@ -39,10 +39,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [hogares, setHogares] = useState<HogarConRol[]>([]);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const ultimaCarga = useRef(0);
+  const datosDe = useRef<string | null>(null); // usuario cuyos datos ya están cargados
 
   const cargarDatos = useCallback(async (userId: string | undefined) => {
     const carga = ++ultimaCarga.current;
     if (!userId) {
+      datosDe.current = null;
       setPerfil(null);
       setHogares([]);
       setErrorCarga(null);
@@ -74,6 +76,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       fallo = mensajeError(e);
     }
     if (carga !== ultimaCarga.current) return; // llegó una carga más nueva
+    // Esto también corre al renovar la sesión. Si ya hay datos de este usuario, un fallo
+    // pasajero no debe vaciarlos ni tapar la pantalla, o se perdería lo escrito (TRD §7).
+    if (fallo && datosDe.current === userId) return;
+    datosDe.current = fallo ? null : userId;
     setPerfil(perfilNuevo);
     setHogares(listaNueva);
     setErrorCarga(fallo);
