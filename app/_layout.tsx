@@ -10,13 +10,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PhoneFrame } from '@/components/PhoneFrame';
+import { EstadoError } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { ToastProvider } from '@/providers/ToastProvider';
 import { colors } from '@/theme/colors';
 
 // Lleva al usuario al grupo de pantallas correcto según sesión y hogar.
 function Gate() {
-  const { cargando, session, hogares } = useAuth();
+  const { cargando, session, hogares, errorCarga, refrescar } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
@@ -25,6 +26,11 @@ function Gate() {
     const grupo = segments[0];
     const enAuth = grupo === '(auth)';
     const enOnboarding = grupo === '(onboarding)';
+    // Restablecer contraseña: verifyOtp abre sesión, pero el usuario debe terminar de
+    // guardar la contraseña nueva antes de entrar a la app.
+    if (enAuth && (segments as string[])[1] === 'restablecer') return;
+    // Si no se pudo cargar, no sabemos si tiene hogar: no redirigir (se muestra el error).
+    if (session && errorCarga) return;
 
     if (!session) {
       if (!enAuth) router.replace('/(auth)/login');
@@ -33,10 +39,19 @@ function Gate() {
     } else if (enAuth || enOnboarding) {
       router.replace('/(tabs)');
     }
-  }, [cargando, session, hogares.length, segments, router]);
+  }, [cargando, session, hogares.length, errorCarga, segments, router]);
 
   if (cargando) {
     return <Cargando />;
+  }
+
+  const enRestablecer = segments[0] === '(auth)' && (segments as string[])[1] === 'restablecer';
+  if (session && errorCarga && !enRestablecer) {
+    return (
+      <View className="flex-1 bg-background">
+        <EstadoError mensaje={errorCarga} onReintentar={refrescar} />
+      </View>
+    );
   }
 
   return (
