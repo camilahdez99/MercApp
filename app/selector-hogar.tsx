@@ -1,16 +1,19 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
 import { Button, Field } from '@/components/ui';
+import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/providers/AuthProvider';
+import { useToast } from '@/providers/ToastProvider';
 
 export default function SelectorHogar() {
   const { hogares, hogarActivo, cambiarHogar, cerrarSesion, refrescar } = useAuth();
   const router = useRouter();
+  const toast = useToast();
   const [modo, setModo] = useState<'lista' | 'crear' | 'unirse'>('lista');
   const [valor, setValor] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -21,14 +24,14 @@ export default function SelectorHogar() {
       await cambiarHogar(id);
       router.back();
     } catch (e) {
-      Alert.alert('No se pudo cambiar de hogar', (e as Error).message);
+      toast.error(mensajeError(e, 'No se pudo cambiar de hogar.'));
     }
   }
 
   async function invitar(hogarId: string) {
     const { data, error } = await supabase.rpc('generar_invitacion', { p_hogar: hogarId });
     if (error || !data) {
-      Alert.alert('Error', error?.message ?? 'No se pudo generar el código.');
+      toast.error(mensajeError(error, 'No se pudo generar el código.'));
       return;
     }
     await Share.share({ message: `Únete a mi hogar en MercApp con el código: ${data}` });
@@ -40,7 +43,7 @@ export default function SelectorHogar() {
     setCargando(true);
     const { data, error } = await supabase.rpc('crear_hogar', { p_nombre: valor.trim() });
     setCargando(false);
-    if (error) return setError(error.message);
+    if (error) return setError(mensajeError(error));
     await refrescar();
     if (data) await cambiarHogar(data);
     router.back();
@@ -53,7 +56,7 @@ export default function SelectorHogar() {
     const { error } = await supabase.rpc('unirse_hogar', { p_codigo: valor.trim() });
     setCargando(false);
     if (error) {
-      return setError(error.message.includes('inválido') ? 'Código inválido o vencido.' : error.message);
+      return setError(mensajeError(error));
     }
     await refrescar();
     router.back();
