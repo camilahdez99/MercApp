@@ -6,10 +6,12 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
 
+import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import type { Hogar, Perfil } from '@/types/database.types';
 
@@ -21,6 +23,8 @@ type AuthState = {
   perfil: Perfil | null;
   hogares: HogarConRol[];
   hogarActivo: HogarConRol | null;
+  /** Mensaje en español si no se pudieron cargar perfil/hogares; null si todo bien. */
+  errorCarga: string | null;
   refrescar: () => Promise<void>;
   cambiarHogar: (hogarId: string) => Promise<void>;
   cerrarSesion: () => Promise<void>;
@@ -33,15 +37,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [hogares, setHogares] = useState<HogarConRol[]>([]);
+  const [errorCarga, setErrorCarga] = useState<string | null>(null);
+  const ultimaCarga = useRef(0);
 
   const cargarDatos = useCallback(async (userId: string | undefined) => {
+    const carga = ++ultimaCarga.current;
     if (!userId) {
       setPerfil(null);
       setHogares([]);
+      setErrorCarga(null);
       return;
     }
+    // Mientras reintenta se conserva errorCarga (no se limpia hasta tener resultado),
+    // para que el Gate no mande a onboarding con hogares = [] a medias.
+    let fallo: string | null = null;
+    let perfilNuevo: Perfil | null = null;
+    let listaNueva: HogarConRol[] = [];
     try {
-      const [{ data: perfilData }, { data: miembros }] = await Promise.all([
+      const [rPerfil, rMiembros] = await Promise.all([
         supabase.from('perfiles').select('*').eq('id', userId).maybeSingle(),
         supabase
           .from('hogar_miembros')
@@ -49,28 +62,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .eq('usuario_id', userId)
           .returns<{ rol: 'admin' | 'miembro'; hogares: Hogar | null }[]>(),
       ]);
-
-      setPerfil(perfilData ?? null);
-      const lista: HogarConRol[] = (miembros ?? [])
-        .filter((m): m is { rol: 'admin' | 'miembro'; hogares: Hogar } => m.hogares !== null)
-        .map((m) => ({ ...m.hogares, rol: m.rol }));
-      setHogares(lista);
-    } catch {
-      // Si falla (p. ej. rate limit), no dejamos la app colgada.
-      setPerfil(null);
-      setHogares([]);
+      if (rPerfil.error) fallo = mensajeError(rPerfil.error);
+      else if (rMiembros.error) fallo = mensajeError(rMiembros.error);
+      else {
+        perfilNuevo = rPerfil.data ?? null;
+        listaNueva = (rMiembros.data ?? [])
+          .filter((m): m is { rol: 'admin' | 'miembro'; hogares: Hogar } => m.hogares !== null)
+          .map((m) => ({ ...m.hogares, rol: m.rol }));
+      }
+    } catch (e) {
+      fallo = mensajeError(e);
     }
+    if (carga !== ultimaCarga.current) return; // llegó una carga más nueva
+    setPerfil(perfilNuevo);
+    setHogares(listaNueva);
+    setErrorCarga(fallo);
   }, []);
 
   const refrescar = useCallback(async () => {
     // Si getSession tarda demasiado (red lenta / rate limit), no bloqueamos la
     // carga inicial: seguimos sin sesión y la app muestra el login.
-    const conTimeout = Promise.race([
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    const sesion = await Promise.race([
       supabase.auth.getSession().then((r) => r.data.session),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000)),
-    ]).catch(() => null);
-
-    const sesion = await conTimeout;
+      new Promise<null>((resolve) => {
+        temporizador = setTimeout(() => resolve(null), 8000);
+      }),
+    ])
+      .catch(() => null)
+      .finally(() => clearTimeout(temporizador));
     setSession(sesion);
     await cargarDatos(sesion?.user.id);
   }, [cargarDatos]);
@@ -116,6 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     perfil,
     hogares,
     hogarActivo,
+    errorCarga,
     refrescar,
     cambiarHogar,
     cerrarSesion,
