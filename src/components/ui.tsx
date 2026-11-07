@@ -10,6 +10,7 @@ import {
   type TextInputProps,
   type ViewProps,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/theme/colors';
@@ -111,6 +112,28 @@ export function EstadoVacio({
         <Text className="text-center text-sm text-ink-muted">{descripcion}</Text>
       ) : null}
       {children ? <View className="mt-2 w-full max-w-xs">{children}</View> : null}
+    </View>
+  );
+}
+
+export function EstadoCarga({ mensaje }: { mensaje?: string }) {
+  return (
+    <View className="flex-1 items-center justify-center gap-3">
+      <ActivityIndicator size="large" color={colors.primary} />
+      {mensaje ? <Text className="text-sm text-ink-muted">{mensaje}</Text> : null}
+    </View>
+  );
+}
+
+export function EstadoError({ mensaje, onReintentar }: { mensaje: string; onReintentar: () => void }) {
+  return (
+    <View className="flex-1 items-center justify-center gap-3 px-6">
+      <Ionicons name="cloud-offline-outline" size={48} color={colors.inkMuted} />
+      <Text className="text-center text-lg font-semibold text-ink">No pudimos cargar esto</Text>
+      <Text className="text-center text-sm text-ink-muted">{mensaje}</Text>
+      <View className="mt-2 w-full max-w-xs">
+        <Button title="Reintentar" variant="secondary" onPress={onReintentar} />
+      </View>
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -37,7 +38,7 @@ export default function Confirmar() {
     if (error) {
       const msg = /expired|invalid/i.test(error.message)
         ? 'Código incorrecto o vencido. Pide uno nuevo.'
-        : error.message;
+        : mensajeError(error);
       setError(msg);
       toast.error(msg);
       return;
@@ -56,7 +57,7 @@ export default function Confirmar() {
       toast.error(
         /rate/i.test(error.message)
           ? 'Espera un momento antes de pedir otro código.'
-          : error.message
+          : mensajeError(error)
       );
       return;
     }

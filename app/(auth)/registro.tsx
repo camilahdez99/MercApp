@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { Link, Stack, useRouter } from 'expo-router';
 
 import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -39,7 +40,7 @@ export default function Registro() {
       return fallar(
         /already registered|already been/i.test(error.message)
           ? 'Ese correo ya tiene una cuenta. Inicia sesión.'
-          : error.message
+          : mensajeError(error)
       );
     }
 

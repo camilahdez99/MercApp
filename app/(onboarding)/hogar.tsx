@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 
 import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
@@ -27,8 +28,9 @@ export default function Onboarding() {
     const { error } = await supabase.rpc('crear_hogar', { p_nombre: valor.trim() });
     setCargando(false);
     if (error) {
-      setError(error.message);
-      toast.error(error.message);
+      const msg = mensajeError(error);
+      setError(msg);
+      toast.error(msg);
       return;
     }
     toast.success(`¡Hogar "${valor.trim()}" creado! 🏠`);
@@ -46,7 +48,7 @@ export default function Onboarding() {
     const { error } = await supabase.rpc('unirse_hogar', { p_codigo: valor.trim() });
     setCargando(false);
     if (error) {
-      const msg = error.message.includes('inválido') ? 'Código inválido o vencido.' : error.message;
+      const msg = mensajeError(error);
       setError(msg);
       toast.error(msg);
       return;

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 
 import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -43,7 +44,7 @@ export default function Login() {
 
     const msg = /invalid login/i.test(error.message)
       ? 'Correo o contraseña incorrectos.'
-      : error.message;
+      : mensajeError(error);
     setError(msg);
     toast.error(msg);
   }
