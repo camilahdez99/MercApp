@@ -4,13 +4,18 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
 import type { DatosProducto, Producto } from '@/types/dominio';
 
-const SELECCION = '*, grupos_equivalencia(nombre, tipo_medida)';
+const SELECCION = '*, grupos_equivalencia(nombre, tipo_medida, categoria_id)';
+
+/** Producto con los datos de su grupo (de ahí salen el tipo de medida y la categoría). */
+export type ProductoConGrupo = Producto & {
+  grupos_equivalencia: { nombre: string; tipo_medida: string; categoria_id: string | null };
+};
 
 export function useProductos({ grupoId, busqueda }: { grupoId?: string; busqueda?: string } = {}) {
   const { hogarActivo } = useAuth();
   const hogarId = hogarActivo?.id ?? null;
   const texto = busqueda?.trim() ?? '';
-  const consulta = useConsulta(hogarId && `productos:${hogarId}:${grupoId ?? ''}:${texto}`, () => {
+  const consulta = useConsulta<ProductoConGrupo[]>(hogarId && `productos:${hogarId}:${grupoId ?? ''}:${texto}`, () => {
     let q = supabase.from('productos').select(SELECCION).eq('hogar_id', hogarId!);
     if (grupoId) q = q.eq('grupo_id', grupoId);
     if (texto) q = q.ilike('nombre', `%${texto.replace(/[%_,]/g, ' ')}%`);
@@ -21,7 +26,7 @@ export function useProductos({ grupoId, busqueda }: { grupoId?: string; busqueda
 
 export function useProducto(id: string | undefined) {
   // data === null, sin error y sin cargando: el producto no existe o ya se borró.
-  return useConsulta(id ? `producto:${id}` : null, () =>
+  return useConsulta<ProductoConGrupo>(id ? `producto:${id}` : null, () =>
     supabase.from('productos').select(SELECCION).eq('id', id!).maybeSingle()
   );
 }
