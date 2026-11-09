@@ -6,8 +6,9 @@ import { EncabezadoHogar } from '@/components/EncabezadoHogar';
 import { FormularioItem } from '@/components/lista/FormularioItem';
 import { TarjetaItem } from '@/components/lista/TarjetaItem';
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
+import { esUnidad } from '@/components/productos/unidades';
 import { useGrupos } from '@/hooks/useGrupos';
-import { actualizarItem, agregarItem, eliminarItem, useLista, type DatosItemLista } from '@/hooks/useLista';
+import { actualizarItem, agregarItem, eliminarItem, useLista, type DatosItemLista, type ItemLista } from '@/hooks/useLista';
 import { ERROR_GENERAL, type Resultado } from '@/lib/errores';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
@@ -57,6 +58,21 @@ export default function MiLista() {
       return;
     }
     toast.success('Quitado de tu lista');
+    await refrescar();
+  }
+
+  async function usarSustituto(item: ItemLista, productoId: string) {
+    const r = await actualizarItem(item.id, {
+      grupo_id: item.grupo_id,
+      cantidad: item.cantidad,
+      unidad: item.unidad !== null && esUnidad(item.unidad) ? item.unidad : null,
+      producto_preferido_id: productoId,
+    });
+    if (!r.ok) {
+      toast.error(r.error);
+      return;
+    }
+    toast.success('¡Listo! Cambiamos tu producto preferido.');
     await refrescar();
   }
 
@@ -133,6 +149,7 @@ export default function MiLista() {
                   setEditandoId(item.id);
                 }}
                 onEliminar={() => quitar(item.id)}
+                onUsarSustituto={(productoId) => usarSustituto(item, productoId)}
               />
             )
           )}
@@ -157,9 +174,8 @@ export default function MiLista() {
           )}
 
           {!sinItems ? (
-            <View className="mt-2 gap-1.5">
-              <Button title="Optimizar mi lista" disabled />
-              <Text className="text-center text-xs text-ink-muted">Muy pronto</Text>
+            <View className="mt-2">
+              <Button title="Optimizar mi lista" onPress={() => router.push('/optimizar')} />
             </View>
           ) : null}
         </ScrollView>

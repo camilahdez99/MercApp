@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { SugerenciaPreferido } from '@/components/lista/SugerenciaPreferido';
 import { formatearPresentacion } from '@/components/productos/unidades';
 import { Button } from '@/components/ui';
 import type { ItemLista } from '@/hooks/useLista';
@@ -16,10 +17,12 @@ type Props = {
   ocupado: boolean;
   onEditar: () => void;
   onEliminar: () => void;
+  /** Cambia el producto preferido por una alternativa más barata del mismo grupo. */
+  onUsarSustituto?: (productoId: string) => Promise<void>;
 };
 
 /** Una necesidad de la lista. Quitarla se confirma aquí mismo, en dos pasos (sin Alert). */
-export function TarjetaItem({ item, ocupado, onEditar, onEliminar }: Props) {
+export function TarjetaItem({ item, ocupado, onEditar, onEliminar, onUsarSustituto }: Props) {
   const [confirmando, setConfirmando] = useState(false);
   const p = item.producto_preferido;
   const preferido = p
@@ -33,6 +36,10 @@ export function TarjetaItem({ item, ocupado, onEditar, onEliminar }: Props) {
         <Text className="text-sm text-ink-muted">{textoCantidad(item)}</Text>
         {preferido ? <Text className="text-xs text-primary">Preferido: {preferido}</Text> : null}
       </View>
+
+      {onUsarSustituto && item.producto_preferido_id && !confirmando ? (
+        <SugerenciaPreferido item={item} onUsar={onUsarSustituto} />
+      ) : null}
 
       {confirmando ? (
         <View className="gap-2">
