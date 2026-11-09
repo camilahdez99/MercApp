@@ -28,26 +28,26 @@ Documentos de contexto en `/docs`: PRD, TRD, APP_FLOW, DESIGN_BRIEF, BACKEND_SCH
 - [x] Estructura: `app/(auth)`, `app/(onboarding)`, `app/(tabs)`, `src/lib/supabase.ts`, `src/types/`, `src/providers/`, `src/components/`.
 - [x] `supabase/migrations/` con el esquema completo (01–08), semilla de categorías (09), alertas corregidas (10) y la migración de correcciones de advisors. Migraciones de correcciones **aplicadas** en el proyecto; advisors limpios salvo 5 de seguridad intencionales (RPC de hogares + `es_miembro`/`es_admin`) y `unused_index` (INFO, base vacía).
 - [x] Tipos de BD en `src/types/database.types.ts` generados desde el proyecto activo (`npm run db:types`).
-- [ ] Pruebas de RLS con usuarios reales (el esquema ya se validó en PGlite en la semana 2).
+- [x] Pruebas de RLS con usuarios reales (`scripts/98_pruebas_rls.sql`, 2026-11-06).
 - [x] Login / Registro / recuperación de contraseña / cierre de sesión, crear hogar, unirse con código, selector de hogar, tab bar de 5 destinos con estados vacíos.
 
-**Criterio de salida:** un usuario se registra, crea un hogar (o se une con código), cambia de hogar y entra a una tab bar vacía. *(Código listo y con typecheck; falta probarlo en vivo cuando Supabase vuelva a estar activo.)*
+**Criterio de salida:** un usuario se registra, crea un hogar (o se une con código), cambia de hogar y entra a una tab bar vacía. *(Comprobado en vivo el 2026-11-08.)*
 
 ## Semana 4 — 26 de octubre al 1 de noviembre: Tiendas y productos
-- [ ] Tiendas: listar, crear, editar, eliminar, favorita, activa/inactiva, ubicación básica.
-- [ ] Grupos de equivalencia y productos: nombre, marca, categoría, grupo, cantidad, unidad.
-- [ ] Registro de precio manual (*propuesto para esta semana: el cronograma no lo nombra, pero las semanas 5 y 6 lo necesitan*).
-- [ ] Vista `v_precio_actual` mostrada en detalle de producto/tienda.
+- [x] Tiendas: listar, crear, editar, eliminar, favorita, activa/inactiva, dirección (coordenadas fuera de esta entrega).
+- [x] Grupos de equivalencia y productos: nombre, marca, categoría, grupo, cantidad, unidad.
+- [x] Registro de precio manual (*propuesto para esta semana: el cronograma no lo nombra, pero las semanas 5 y 6 lo necesitan*).
+- [x] Vista `v_precio_actual` mostrada en detalle de producto/tienda.
 
 **Criterio de salida:** se registra una tienda, un producto y un precio manual, y se ve el precio normalizado.
 
 ## Semana 5 — 2 al 8 de noviembre: Comparador, lista de mercado optimizada y sustitución de productos
-- [ ] Buscador (grupos y productos) + comparador por producto y por grupo (solo tiendas activas).
-- [ ] Historial de precios + gráfica (`react-native-svg`, ver TRD).
-- [ ] Mi lista con necesidades genéricas.
-- [ ] Funciones puras + pruebas Vitest (unidades, `costoConPromo`, escenarios).
-- [ ] Edge Function `optimizar-lista` + pantalla con los dos escenarios (ahorro vs. tienda de referencia, PRD §6).
-- [ ] Sustitución de productos: sugerir la alternativa más barata del mismo grupo en comparador y lista.
+- [x] Buscador (grupos y productos) + comparador por producto y por grupo (solo tiendas activas).
+- [x] Historial de precios + gráfica (`react-native-svg`, ver TRD).
+- [x] Mi lista con necesidades genéricas.
+- [x] Funciones puras + pruebas Vitest (unidades, `costoConPromo`, escenarios).
+- [x] Edge Function `optimizar-lista` + pantalla con los dos escenarios (ahorro vs. tienda de referencia, PRD §6).
+- [x] Sustitución de productos: sugerir la alternativa más barata del mismo grupo en comparador y lista.
 
 **Criterio de salida:** una lista con ≥3 necesidades muestra ambos escenarios con total y ahorro.
 

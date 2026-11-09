@@ -3,6 +3,34 @@
 Historial de sesiones de trabajo. Una entrada por sesión, la más reciente arriba.
 Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, decisiones/bloqueos.
 
+## 2026-11-08 — Cierre de semanas 3 y 4, y semana 5 (2 al 8 de noviembre)
+**Entregable:** comparador, lista de mercado optimizada y sustitución de productos.
+**Estado:** semanas 3 y 4 cerradas con prueba en vivo. Semana 5 implementada y desplegada, probada en vivo con 2 necesidades: el criterio de salida pide ≥3 y falta comprobarlo con 3. Alcance de la presentación: hasta la semana 5.
+**Atraso registrado:** del 26 oct al 6 nov no hubo actividad; las semanas 4 y 5 se hicieron juntas entre el 6 y el 8 de noviembre. El cronograma (`.xlsx`) no estaba en el Escritorio: se usó `docs/IMPLEMENTATION_PLAN.md`. También quedan registrados aquí los commits de web/UI del 26 oct (`4718e2e`, `ef127c0`, `0835d09`, `bb21b74`, `cda4c18`), que no estaban en la bitácora.
+
+### Hecho
+- **Semana 3:** recuperar contraseña por código (`restablecer.tsx`); el `Gate` ya no manda a onboarding por un fallo de carga; errores siempre en español (`src/lib/errores.ts`); aviso si el correo ya tiene cuenta. `scripts/11` y `BACKEND_SCHEMA.md` alineados con lo implementado.
+- **RLS probado con usuarios reales** (`scripts/98_pruebas_rls.sql`): 8 casos, todos correctos, sin dejar cambios.
+- **Correo:** SMTP propio con Brevo y plantillas con `{{ .Token }}`. El proyecto genera códigos de **8 dígitos** (`src/lib/codigo.ts`): el ajuste de longitud no estaba disponible en el panel.
+- **Base de datos en la app:** convención en `docs/CONVENCION_DATOS.md` y hooks por dominio en `src/hooks/`.
+- **Semana 4:** tiendas, productos y grupos, precio manual, `v_precio_actual` en los detalles.
+- **Semana 5:** comparador por producto y grupo, historial con gráfica, sustitución, Mi lista, optimizador puro con Vitest (`supabase/functions/_shared/optimizador.ts`), Edge Function `optimizar-lista` desplegada y pantalla con los dos escenarios.
+- **Verificación:** `npm run typecheck` en verde y 58 pruebas pasando. Dos revisiones integrales con sus correcciones.
+
+### Decisiones
+- **Gráfica con `react-native-svg`** en vez de `victory-native`: la versión 43 exige Skia ≥2.15.1, sin publicar, y no corre directo en web (registrado en TRD).
+- **Coordenadas de tienda (`lat`/`lng`) fuera de esta entrega:** requieren `expo-location` y APP_FLOW no define selector. La dirección va como texto.
+- **Ahorro en modo promedio:** se promedia por ítem, no por total de tienda; solo difiere con cobertura parcial. Pendiente alinear con PRD §6.
+- La función corre siempre como el usuario, con RLS; no usa la llave de servicio.
+
+### Pendiente
+- Comprobar el criterio de salida de la semana 5 con 3 necesidades.
+- `supabase migration repair` para registrar las 4 migraciones; el historial remoto sigue vacío.
+- Activar la protección de contraseñas filtradas en Auth. Los otros 5 avisos de seguridad son intencionales.
+- Revocar las claves de Brevo expuestas durante la configuración.
+- Conocido, sin corregir: `aplicarEscenario` no es transaccional; no hay índice único para una sola lista activa por hogar; `lista_items.sustituto_id` sin `on delete`; un fallo al leer la sesión sin red lleva a login.
+- Semanas 6 a 9 sin empezar, fuera del alcance de la presentación.
+
 ## 2026-10-26 (tarde) — UX de autenticación (semana 3, continuación)
 **Hecho:**
 - **Avisos en la app (toasts):** `src/providers/ToastProvider.tsx` — banner animado arriba, éxito (verde) / error (rojo) / info; `useToast()` con `success/error/info`. Montado en `app/_layout.tsx`. Reemplaza los `Alert.alert` (que no se ven en web).
