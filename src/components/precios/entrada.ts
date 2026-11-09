@@ -57,6 +57,8 @@ export function leerFecha(texto: string, ahora: Date = new Date()): LecturaFecha
   const fecha = new Date(anio, mes - 1, dia, 12, 0, 0);
   if (fecha.getFullYear() !== anio || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia || anio < 2000)
     return invalida;
+  // Hoy es válido a cualquier hora, aunque las 12:00 aún no hayan llegado.
+  if (fecha.toDateString() === ahora.toDateString()) return { tipo: 'ok', iso: ahora.toISOString() };
   if (fecha.getTime() > ahora.getTime()) return { tipo: 'invalida', error: 'La fecha no puede ser futura.' };
   return { tipo: 'ok', iso: fecha.toISOString() };
 }
