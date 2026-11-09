@@ -1,0 +1,170 @@
+import { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+
+import { EncabezadoSecundario } from '@/components/EncabezadoSecundario';
+import { formatearFecha, formatearPresentacion } from '@/components/productos/unidades';
+import { Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
+import { useCategorias } from '@/hooks/useGrupos';
+import { usePreciosProducto } from '@/hooks/usePrecios';
+import { eliminarProducto, useProducto } from '@/hooks/useProductos';
+import { formatearPrecio, formatearPrecioUnidad } from '@/lib/formato';
+import { rutas } from '@/lib/rutas';
+import { useToast } from '@/providers/ToastProvider';
+
+export default function DetalleProducto() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const toast = useToast();
+  const { data: producto, cargando, error, refrescar } = useProducto(id);
+  const { categorias } = useCategorias();
+  const { precios, cargando: cargandoPrecios, error: errorPrecios, refrescar: refrescarPrecios } =
+    usePreciosProducto(id);
+
+  const [confirmando, setConfirmando] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
+
+  async function eliminar() {
+    setEliminando(true);
+    setErrorEliminar(null);
+    const r = await eliminarProducto(id);
+    setEliminando(false);
+    if (!r.ok) {
+      setErrorEliminar(r.error);
+      toast.error(r.error);
+      return;
+    }
+    toast.success('Producto eliminado');
+    router.back();
+  }
+
+  if (cargando) {
+    return (
+      <Screen>
+        <EncabezadoSecundario titulo="Producto" />
+        <EstadoCarga />
+      </Screen>
+    );
+  }
+  if (error && !producto) {
+    return (
+      <Screen>
+        <EncabezadoSecundario titulo="Producto" />
+        <EstadoError mensaje={error} onReintentar={refrescar} />
+      </Screen>
+    );
+  }
+  if (!producto) {
+    return (
+      <Screen>
+        <EncabezadoSecundario titulo="Producto" />
+        <EstadoVacio emoji="🤷" titulo="No encontramos este producto" descripcion="Puede que alguien del hogar ya lo haya eliminado.">
+          <Button title="Volver" variant="secondary" onPress={() => router.back()} />
+        </EstadoVacio>
+      </Screen>
+    );
+  }
+
+  const grupo = producto.grupos_equivalencia;
+  const categoria = categorias.find((c) => c.id === grupo?.categoria_id)?.nombre ?? null;
+  const detalle = [producto.marca, formatearPresentacion(producto.cantidad, producto.unidad)]
+    .filter(Boolean)
+    .join(' · ');
+  const registrarPrecio = () => router.push(rutas.registrarPrecio({ productoId: producto.id }));
+
+  return (
+    <Screen>
+      <EncabezadoSecundario titulo={producto.nombre} />
+      <ScrollView contentContainerClassName="gap-5 pb-10" showsVerticalScrollIndicator={false}>
+        <View className="gap-1 rounded-2xl border border-border bg-surface p-4">
+          <Text className="text-lg font-semibold text-ink">{producto.nombre}</Text>
+          <Text className="text-sm text-ink-muted">{detalle}</Text>
+          {grupo ? <Text className="mt-1 text-sm text-primary">Grupo: {grupo.nombre}</Text> : null}
+          {categoria ? <Text className="text-sm text-ink-muted">Categoría: {categoria}</Text> : null}
+        </View>
+
+        <View className="gap-3">
+          <Text className="text-base font-semibold text-ink">Precios actuales</Text>
+          {cargandoPrecios ? (
+            <Text className="text-sm text-ink-muted">Cargando precios...</Text>
+          ) : errorPrecios && precios.length === 0 ? (
+            <View className="gap-2">
+              <Text className="text-sm text-error">{errorPrecios}</Text>
+              <Button title="Reintentar" variant="secondary" onPress={refrescarPrecios} />
+            </View>
+          ) : precios.length === 0 ? (
+            <View className="items-center gap-2 rounded-2xl border border-border bg-surface p-5">
+              <Text className="text-3xl">🏷️</Text>
+              <Text className="text-center text-base font-semibold text-ink">Aún no hay precios</Text>
+              <Text className="text-center text-sm text-ink-muted">
+                Sé el primero en registrar el precio de este producto en una tienda.
+              </Text>
+            </View>
+          ) : (
+            precios.map((p, i) => (
+              <View
+                key={`${p.tienda_id}`}
+                className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-4"
+              >
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-base font-semibold text-ink" numberOfLines={1}>
+                    {p.tiendas?.nombre ?? 'Tienda'}
+                    {p.tiendas && !p.tiendas.activa ? ' (inactiva)' : ''}
+                  </Text>
+                  <Text className="text-xs text-ink-muted">
+                    {p.fecha ? `Actualizado el ${formatearFecha(p.fecha)}` : ''}
+                  </Text>
+                  {p.precio_unidad_base != null && p.unidad_base ? (
+                    <Text className="text-xs text-ink-muted">
+                      {formatearPrecioUnidad(p.precio_unidad_base, p.unidad_base)}
+                    </Text>
+                  ) : null}
+                </View>
+                <View className="items-end gap-1">
+                  <Text className="text-lg font-bold text-ink">{p.valor != null ? formatearPrecio(p.valor) : ''}</Text>
+                  {i === 0 && precios.length > 1 ? (
+                    <View className="rounded-full bg-primary-tint px-2 py-0.5">
+                      <Text className="text-xs font-semibold text-primary-dark">Mejor precio</Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            ))
+          )}
+          <Button title="Registrar precio" onPress={registrarPrecio} />
+        </View>
+
+        <View className="gap-3">
+          <Button
+            title="Editar producto"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/productos/[id]/editar', params: { id: producto.id } })}
+          />
+
+          {confirmando ? (
+            <View className="gap-3 rounded-2xl border border-error bg-surface p-4">
+              <Text className="text-base font-semibold text-ink">¿Eliminar este producto?</Text>
+              <Text className="text-sm text-ink-muted">
+                También se borrarán sus precios registrados. Esto no se puede deshacer.
+              </Text>
+              {errorEliminar ? <Text className="text-sm text-error">{errorEliminar}</Text> : null}
+              <Button title="Sí, eliminar" loading={eliminando} onPress={eliminar} />
+              <Button
+                title="Cancelar"
+                variant="ghost"
+                disabled={eliminando}
+                onPress={() => {
+                  setConfirmando(false);
+                  setErrorEliminar(null);
+                }}
+              />
+            </View>
+          ) : (
+            <Button title="Eliminar producto" variant="ghost" onPress={() => setConfirmando(true)} />
+          )}
+        </View>
+      </ScrollView>
+    </Screen>
+  );
+}
