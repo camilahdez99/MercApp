@@ -8,18 +8,19 @@ function lineasCubiertas(e: EscenarioSalida): number {
 }
 
 /**
- * Cuál escenario lleva el chip "Más barato". Gana el que cubre más ítems y, con la misma
- * cobertura, el de menor total. Con empate exacto no se marca ninguno. null = nada que marcar.
+ * Chip de un escenario. "Más barato" solo se compara con la misma cobertura (si no, uno parece
+ * barato por dejar cosas por fuera): gana el de menor total, y con empate exacto no se marca ninguno.
+ * Si la cobertura difiere, el que cubre más ítems lleva "Más completo". null = sin chip.
  */
-export function escenarioMasBarato(r: ResultadoOptimizacion): Tipo | null {
+export function chipEscenarios(r: ResultadoOptimizacion): { tipo: Tipo; etiqueta: 'Más barato' | 'Más completo' } | null {
   const a = r.una_tienda;
   const b = r.varias_tiendas;
   const ca = lineasCubiertas(a);
   const cb = lineasCubiertas(b);
   if (ca === 0 && cb === 0) return null;
-  if (ca !== cb) return ca > cb ? a.tipo : b.tipo;
+  if (ca !== cb) return { tipo: ca > cb ? a.tipo : b.tipo, etiqueta: 'Más completo' };
   if (a.total === b.total) return null;
-  return a.total < b.total ? a.tipo : b.tipo;
+  return { tipo: a.total < b.total ? a.tipo : b.tipo, etiqueta: 'Más barato' };
 }
 
 /** true si ningún escenario pudo asignar nada (no hay tiendas activas o faltan precios). */

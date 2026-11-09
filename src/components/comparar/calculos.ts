@@ -1,4 +1,6 @@
+import { esUnidad } from '@/components/productos/unidades';
 import type { Oferta } from '@/hooks/useComparador';
+import { unidadesAComprar } from '../../../supabase/functions/_shared/optimizador';
 
 /** Una tienda sin dato de actividad se trata como activa (igual que el detalle del producto). */
 export function esActiva(o: { tiendas: { activa: boolean } | null }): boolean {
@@ -35,6 +37,68 @@ export function buscarSustitucion(ofertasGrupo: Oferta[], productoId: string): S
   const ahorro = (mia.precio_unidad_base - otra.precio_unidad_base) * cantidadBase;
   const porcentaje = ((mia.precio_unidad_base - otra.precio_unidad_base) / mia.precio_unidad_base) * 100;
   return { oferta: otra, ahorro, porcentaje };
+}
+
+/** Lo que el ítem de la lista necesita: cantidad y unidad (null = empaques). */
+export type NecesidadLista = { cantidad: number; unidad: string | null };
+
+export type SustitucionLista =
+  | { tipo: 'ahorro'; oferta: Oferta; unidades: number; costo: number; ahorro: number }
+  | { tipo: 'no_disponible'; oferta: Oferta; unidades: number; costo: number };
+
+type OpcionCosto = { oferta: Oferta; productoId: string; unidades: number; costo: number };
+
+/** Costo real de comprar la necesidad con esta oferta: paquetes necesarios por su precio. null si no se puede calcular. */
+function costoDeOferta(o: Oferta, necesidad: NecesidadLista): OpcionCosto | null {
+  if (!o.producto_id || o.valor == null || o.cantidad == null || !o.unidad || !esUnidad(o.unidad)) return null;
+  const unidadNecesaria = necesidad.unidad;
+  if (unidadNecesaria !== null && !esUnidad(unidadNecesaria)) return null;
+  const unidades = unidadesAComprar(
+    { cantidad: necesidad.cantidad, unidad: unidadNecesaria },
+    { cantidad: o.cantidad, unidad: o.unidad }
+  );
+  if (unidades === null) return null;
+  return { oferta: o, productoId: o.producto_id, unidades, costo: unidades * o.valor };
+}
+
+function masBarata(opciones: OpcionCosto[]): OpcionCosto | null {
+  let mejor: OpcionCosto | null = null;
+  for (const o of opciones) {
+    if (
+      mejor === null ||
+      o.costo < mejor.costo ||
+      (o.costo === mejor.costo && o.productoId < mejor.productoId)
+    )
+      mejor = o;
+  }
+  return mejor;
+}
+
+/**
+ * Sustitución para un ítem de la lista (PRD §8.11), con el costo REAL de la cantidad pedida
+ * (paquetes completos por precio), no con el precio por unidad. Ignora promociones.
+ * - Sugiere otro producto solo si el costo total baja, y el ahorro es esa diferencia.
+ * - Si el preferido no tiene oferta en ninguna tienda activa, ofrece la opción más barata del
+ *   grupo, sin cifra de ahorro.
+ */
+export function buscarSustitucionLista(
+  ofertasGrupo: Oferta[],
+  preferidoId: string,
+  necesidad: NecesidadLista
+): SustitucionLista | null {
+  const activas = ofertasGrupo.filter((o) => esActiva(o) && o.producto_id && o.valor != null);
+  const delPreferido = activas.filter((o) => o.producto_id === preferidoId);
+  const calculadas = activas.map((o) => costoDeOferta(o, necesidad)).filter((x): x is OpcionCosto => x !== null);
+
+  if (delPreferido.length === 0) {
+    const barata = masBarata(calculadas);
+    return barata ? { tipo: 'no_disponible', oferta: barata.oferta, unidades: barata.unidades, costo: barata.costo } : null;
+  }
+
+  const mia = masBarata(calculadas.filter((x) => x.productoId === preferidoId));
+  const otra = masBarata(calculadas.filter((x) => x.productoId !== preferidoId));
+  if (!mia || !otra || otra.costo >= mia.costo) return null;
+  return { tipo: 'ahorro', oferta: otra.oferta, unidades: otra.unidades, costo: otra.costo, ahorro: mia.costo - otra.costo };
 }
 
 /** 5.2 -> "5,2%". */

@@ -6,12 +6,43 @@ import { EncabezadoHogar } from '@/components/EncabezadoHogar';
 import { FormularioItem } from '@/components/lista/FormularioItem';
 import { TarjetaItem } from '@/components/lista/TarjetaItem';
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
+import { formatearPrecio } from '@/lib/formato';
 import { esUnidad } from '@/components/productos/unidades';
 import { useGrupos } from '@/hooks/useGrupos';
 import { actualizarItem, agregarItem, eliminarItem, useLista, type DatosItemLista, type ItemLista } from '@/hooks/useLista';
 import { ERROR_GENERAL, type Resultado } from '@/lib/errores';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
+
+type Seccion = { clave: string; titulo: string | null; subtotal: number | null; items: ItemLista[] };
+
+/**
+ * Sin escenario aplicado: una sola sección sin título (la lista se ve como siempre).
+ * Con escenario: una sección por tienda asignada (con su subtotal) y, al final, lo que aún no tiene tienda.
+ */
+function armarSecciones(items: ItemLista[]): Seccion[] {
+  const porTienda = new Map<string, Seccion>();
+  const sinAsignar: ItemLista[] = [];
+  for (const i of items) {
+    if (i.tienda_asignada_id === null) {
+      sinAsignar.push(i);
+      continue;
+    }
+    const sec = porTienda.get(i.tienda_asignada_id) ?? {
+      clave: i.tienda_asignada_id,
+      titulo: i.tienda_asignada?.nombre ?? 'Tienda',
+      subtotal: 0,
+      items: [],
+    };
+    sec.items.push(i);
+    sec.subtotal = (sec.subtotal ?? 0) + (i.precio_estimado ?? 0);
+    porTienda.set(i.tienda_asignada_id, sec);
+  }
+  if (porTienda.size === 0) return [{ clave: 'todos', titulo: null, subtotal: null, items: sinAsignar }];
+  const secciones = [...porTienda.values()].sort((a, b) => (a.titulo ?? '').localeCompare(b.titulo ?? '', 'es'));
+  if (sinAsignar.length > 0) secciones.push({ clave: 'sin-asignar', titulo: 'Sin tienda asignada', subtotal: null, items: sinAsignar });
+  return secciones;
+}
 
 export default function MiLista() {
   const router = useRouter();
@@ -37,8 +68,8 @@ export default function MiLista() {
     return r;
   }
 
-  async function editar(id: string, datos: DatosItemLista): Promise<Resultado<unknown>> {
-    const r = await actualizarItem(id, datos);
+  async function editar(item: ItemLista, datos: DatosItemLista): Promise<Resultado<unknown>> {
+    const r = await actualizarItem(item, datos);
     if (!r.ok) {
       toast.error(r.error);
       return r;
@@ -62,7 +93,7 @@ export default function MiLista() {
   }
 
   async function usarSustituto(item: ItemLista, productoId: string) {
-    const r = await actualizarItem(item.id, {
+    const r = await actualizarItem(item, {
       grupo_id: item.grupo_id,
       cantidad: item.cantidad,
       unidad: item.unidad !== null && esUnidad(item.unidad) ? item.unidad : null,
@@ -93,8 +124,36 @@ export default function MiLista() {
     );
   }
 
-  const sinItems = items.length === 0;
   const formularioClave = hogarActivo?.id ?? 'sin-hogar';
+  const sinItems = items.length === 0;
+  const asignados = items.filter((i) => i.tienda_asignada_id !== null);
+  const hayAsignados = asignados.length > 0;
+  const totalEstimado = asignados.reduce((n, i) => n + (i.precio_estimado ?? 0), 0);
+  const secciones = armarSecciones(items);
+
+  const renderItem = (item: ItemLista) =>
+    editandoId === item.id ? (
+      <FormularioItem
+        key={`${formularioClave}:${item.id}`}
+        inicial={item}
+        existentes={items}
+        textoBoton="Guardar cambios"
+        onGuardar={(datos) => editar(item, datos)}
+        onCancelar={() => setEditandoId(null)}
+      />
+    ) : (
+      <TarjetaItem
+        key={item.id}
+        item={item}
+        ocupado={quitandoId === item.id}
+        onEditar={() => {
+          setAgregando(false);
+          setEditandoId(item.id);
+        }}
+        onEliminar={() => quitar(item.id)}
+        onUsarSustituto={(productoId) => usarSustituto(item, productoId)}
+      />
+    );
 
   return (
     <Screen>
@@ -129,30 +188,28 @@ export default function MiLista() {
         >
           {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
 
-          {items.map((item) =>
-            editandoId === item.id ? (
-              <FormularioItem
-                key={`${formularioClave}:${item.id}`}
-                inicial={item}
-                existentes={items}
-                textoBoton="Guardar cambios"
-                onGuardar={(datos) => editar(item.id, datos)}
-                onCancelar={() => setEditandoId(null)}
-              />
-            ) : (
-              <TarjetaItem
-                key={item.id}
-                item={item}
-                ocupado={quitandoId === item.id}
-                onEditar={() => {
-                  setAgregando(false);
-                  setEditandoId(item.id);
-                }}
-                onEliminar={() => quitar(item.id)}
-                onUsarSustituto={(productoId) => usarSustituto(item, productoId)}
-              />
-            )
-          )}
+          {hayAsignados ? (
+            <View className="gap-0.5 rounded-2xl bg-primary-tint p-4">
+              <Text className="text-sm text-primary-dark">Total estimado de tu compra</Text>
+              <Text className="text-[24px] font-bold text-primary-dark">{formatearPrecio(totalEstimado)}</Text>
+            </View>
+          ) : null}
+
+          {secciones.map((sec) => (
+            <View key={sec.clave} className="gap-3">
+              {sec.titulo ? (
+                <View className="flex-row items-center justify-between gap-2 pt-2">
+                  <Text className="flex-1 text-base font-bold text-primary-dark" numberOfLines={1}>
+                    {sec.titulo}
+                  </Text>
+                  {sec.subtotal !== null ? (
+                    <Text className="text-sm font-bold text-ink">{formatearPrecio(sec.subtotal)}</Text>
+                  ) : null}
+                </View>
+              ) : null}
+              {sec.items.map(renderItem)}
+            </View>
+          ))}
 
           {agregando ? (
             <FormularioItem

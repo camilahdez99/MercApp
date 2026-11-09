@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { escenarioMasBarato, sinResultados, tipoAhorro } from '@/components/optimizar/calculos';
+import { chipEscenarios, sinResultados, tipoAhorro } from '@/components/optimizar/calculos';
 import type { EscenarioSalida, ResultadoOptimizacion } from '@/hooks/useOptimizador';
 
 function escenario(tipo: EscenarioSalida['tipo'], lineas: number, total: number): EscenarioSalida {
@@ -39,22 +39,22 @@ function resultado(a: EscenarioSalida, b: EscenarioSalida): ResultadoOptimizacio
   return { referencia: { modo: 'promedio', tienda_id: null }, una_tienda: a, varias_tiendas: b };
 }
 
-describe('escenarioMasBarato', () => {
+describe('chipEscenarios', () => {
   it('gana el de menor total con la misma cobertura', () => {
     const r = resultado(escenario('una_tienda', 3, 100), escenario('varias_tiendas', 3, 90));
-    expect(escenarioMasBarato(r)).toBe('varias_tiendas');
+    expect(chipEscenarios(r)).toEqual({ tipo: 'varias_tiendas', etiqueta: 'Más barato' });
   });
-  it('gana el que cubre más ítems aunque cueste más', () => {
+  it('si la cobertura difiere, el que cubre más es "Más completo", no "Más barato"', () => {
     const r = resultado(escenario('una_tienda', 2, 50), escenario('varias_tiendas', 3, 90));
-    expect(escenarioMasBarato(r)).toBe('varias_tiendas');
+    expect(chipEscenarios(r)).toEqual({ tipo: 'varias_tiendas', etiqueta: 'Más completo' });
   });
   it('empate exacto: ninguno', () => {
     const r = resultado(escenario('una_tienda', 3, 90), escenario('varias_tiendas', 3, 90));
-    expect(escenarioMasBarato(r)).toBeNull();
+    expect(chipEscenarios(r)).toBeNull();
   });
   it('sin líneas: ninguno', () => {
     const r = resultado(escenario('una_tienda', 0, 0), escenario('varias_tiendas', 0, 0));
-    expect(escenarioMasBarato(r)).toBeNull();
+    expect(chipEscenarios(r)).toBeNull();
     expect(sinResultados(r)).toBe(true);
   });
 });

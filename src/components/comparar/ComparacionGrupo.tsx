@@ -1,11 +1,13 @@
 import { ScrollView, Text, View } from 'react-native';
 
+import { AgregarALista } from '@/components/comparar/AgregarALista';
 import { esActiva, ordenarPorPrecioUnidad } from '@/components/comparar/calculos';
 import { EncabezadoVolver } from '@/components/comparar/EncabezadoVolver';
 import { TarjetaOferta } from '@/components/comparar/TarjetaOferta';
 import { formatearFecha, formatearPresentacion } from '@/components/productos/unidades';
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { useOfertasGrupo } from '@/hooks/useComparador';
+import { useGrupos } from '@/hooks/useGrupos';
 
 type Props = {
   grupoId: string;
@@ -17,6 +19,8 @@ type Props = {
 /** Todas las marcas y presentaciones de un grupo en las tiendas activas, por precio de unidad. */
 export function ComparacionGrupo({ grupoId, titulo, onVolver, onElegirProducto }: Props) {
   const { ofertas, cargando, error, refrescar } = useOfertasGrupo(grupoId);
+  const { grupos } = useGrupos();
+  const grupo = grupos.find((g) => g.id === grupoId);
   const encabezado = <EncabezadoVolver titulo={titulo} onVolver={onVolver} />;
 
   if (cargando)
@@ -88,6 +92,7 @@ export function ComparacionGrupo({ grupoId, titulo, onVolver, onElegirProducto }
       <ScrollView contentContainerClassName="gap-4 pb-10" showsVerticalScrollIndicator={false}>
         {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
         {contenido}
+        {grupo ? <AgregarALista grupo={{ id: grupo.id, nombre: grupo.nombre, tipo: grupo.tipo_medida }} /> : null}
         <Button title="Volver al buscador" variant="ghost" onPress={onVolver} />
       </ScrollView>
     </Screen>

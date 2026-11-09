@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 
 import { aResultado, ERROR_GENERAL, mensajeError, type Resultado } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
@@ -78,7 +79,7 @@ export type EstadoOptimizacion = {
   reintentar: () => void;
 };
 
-/** Calcula al abrir y cada vez que cambia la lista o el límite de tiendas. */
+/** Calcula al enfocar la pantalla (también al volver de registrar un precio) y cuando cambia la lista o el límite. */
 export function useOptimizacion(listaId: string | null, limite: number | null): EstadoOptimizacion {
   const [estado, setEstado] = useState<{ clave: string; data: ResultadoOptimizacion | null; error: string | null; enCurso: boolean }>({
     clave: '',
@@ -98,9 +99,11 @@ export function useOptimizacion(listaId: string | null, limite: number | null): 
     setEstado({ clave, data: r.ok ? r.data : null, error: r.ok ? null : r.error, enCurso: false });
   }, [listaId, limite, clave]);
 
-  useEffect(() => {
-    void calcular();
-  }, [calcular]);
+  useFocusEffect(
+    useCallback(() => {
+      void calcular();
+    }, [calcular])
+  );
 
   const vigente = estado.clave === clave;
   return {
@@ -111,6 +114,34 @@ export function useOptimizacion(listaId: string | null, limite: number | null): 
       void calcular();
     },
   };
+}
+
+type Asignacion = {
+  producto_asignado_id: string | null;
+  tienda_asignada_id: string | null;
+  unidades_a_comprar: number | null;
+  precio_estimado: number | null;
+  promocion_id: string | null;
+};
+
+/**
+ * Escribe la asignación de un ítem. Si el ítem ya no existe (PGRST116, alguien lo quitó mientras
+ * se calculaba) no es un fallo: se ignora y el resto se aplica. Cualquier otro error sí se devuelve.
+ */
+async function escribirAsignacion(listaId: string, itemId: string, datos: Asignacion): Promise<Resultado<null>> {
+  try {
+    const { error } = await supabase
+      .from('lista_items')
+      .update(datos)
+      .eq('id', itemId)
+      .eq('lista_id', listaId)
+      .select('id')
+      .single();
+    if (error && error.code !== 'PGRST116') return { ok: false, error: mensajeError(error) };
+    return { ok: true, data: null };
+  } catch (e) {
+    return { ok: false, error: mensajeError(e) };
+  }
 }
 
 /**
@@ -128,40 +159,24 @@ export async function aplicarEscenario(
 
   const escrituras = [
     ...lineas.map((l) =>
-      aResultado(
-        supabase
-          .from('lista_items')
-          .update({
-            producto_asignado_id: l.producto_id,
-            tienda_asignada_id: l.tienda_id,
-            unidades_a_comprar: l.unidades_a_comprar,
-            precio_estimado: l.costo,
-            promocion_id: l.promocion_id,
-          })
-          .eq('id', l.item_id)
-          .eq('lista_id', listaId)
-          .select('id')
-          .single()
-      )
+      escribirAsignacion(listaId, l.item_id, {
+        producto_asignado_id: l.producto_id,
+        tienda_asignada_id: l.tienda_id,
+        unidades_a_comprar: l.unidades_a_comprar,
+        precio_estimado: l.costo,
+        promocion_id: l.promocion_id,
+      })
     ),
     ...itemIds
       .filter((id) => !asignados.has(id))
       .map((id) =>
-        aResultado(
-          supabase
-            .from('lista_items')
-            .update({
-              producto_asignado_id: null,
-              tienda_asignada_id: null,
-              unidades_a_comprar: null,
-              precio_estimado: null,
-              promocion_id: null,
-            })
-            .eq('id', id)
-            .eq('lista_id', listaId)
-            .select('id')
-            .single()
-        )
+        escribirAsignacion(listaId, id, {
+          producto_asignado_id: null,
+          tienda_asignada_id: null,
+          unidades_a_comprar: null,
+          precio_estimado: null,
+          promocion_id: null,
+        })
       ),
   ];
 

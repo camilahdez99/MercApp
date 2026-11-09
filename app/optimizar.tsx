@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 
 import { EncabezadoSecundario } from '@/components/EncabezadoSecundario';
 import { formatearPresentacion } from '@/components/productos/unidades';
-import { escenarioMasBarato, sinResultados, textoReferencia } from '@/components/optimizar/calculos';
+import { chipEscenarios, sinResultados, textoReferencia } from '@/components/optimizar/calculos';
 import { SelectorLimite } from '@/components/optimizar/SelectorLimite';
 import { TarjetaEscenario, type DatosItem } from '@/components/optimizar/TarjetaEscenario';
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
@@ -155,6 +155,7 @@ export default function OptimizarLista() {
         >
           <View className="gap-2">
             <Button title="Registrar un precio" onPress={() => router.push(rutas.registrarPrecio({}))} />
+            <Button title="Reintentar" variant="secondary" onPress={optimizacion.reintentar} />
             <Button title="Volver a mi lista" variant="ghost" onPress={volverALista} />
           </View>
         </EstadoVacio>
@@ -162,22 +163,25 @@ export default function OptimizarLista() {
     );
   }
 
-  const masBarato = escenarioMasBarato(resultado);
+  const chip = chipEscenarios(resultado);
   const nombreReferencia =
     tiendas.find((t) => t.id === resultado.referencia.tienda_id)?.nombre ?? null;
   const ladoALado = ancho >= ANCHO_LADO_A_LADO;
   const ocupado = aplicando !== null;
+  // Mientras se recalcula, lo que se ve puede ser viejo: no se deja elegir hasta tener el resultado nuevo.
+  const recalculando = optimizacion.cargando;
 
   const tarjeta = (e: EscenarioSalida, titulo: string, descripcion: string) => (
     <TarjetaEscenario
       escenario={e}
       titulo={titulo}
       descripcion={descripcion}
-      masBarato={masBarato === e.tipo}
+      chip={chip?.tipo === e.tipo ? chip.etiqueta : null}
+      modoReferencia={resultado.referencia.modo}
       items={datosItems}
       productos={nombresProductos}
       aplicando={aplicando === e.tipo}
-      bloqueado={ocupado}
+      bloqueado={ocupado || recalculando}
       onElegir={() => void elegir(e)}
       onRegistrarPrecios={() => router.push(rutas.registrarPrecio({}))}
     />
