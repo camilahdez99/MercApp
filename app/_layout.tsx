@@ -38,7 +38,8 @@ function Gate() {
       if (!enAuth) router.replace('/(auth)/login');
     } else if (hogares.length === 0) {
       if (!enOnboarding) router.replace('/(onboarding)/hogar');
-    } else if (enAuth || enOnboarding) {
+    } else if (enAuth || enOnboarding || (segments as string[]).length === 0) {
+      // segments vacío = ruta raíz "/" (app/index.tsx), que solo es un spinner de arranque.
       router.replace('/(tabs)');
     }
   }, [cargando, session, datosListos, hogares.length, errorCarga, segments, router]);
@@ -48,31 +49,34 @@ function Gate() {
   }
 
   const enRestablecer = segments[0] === '(auth)' && (segments as string[])[1] === 'restablecer';
-  if (session && errorCarga && !enRestablecer) {
-    return (
-      <View className="flex-1 bg-background">
-        <EstadoError mensaje={errorCarga} onReintentar={refrescar} />
-        <View className="items-center px-6 pb-10">
-          <View className="w-full max-w-xs">
-            <Button title="Cerrar sesión" variant="ghost" onPress={cerrarSesion} />
+  const conError = !!session && !!errorCarga && !enRestablecer;
+  const esperandoDatos = !!session && !datosListos && !enRestablecer;
+
+  // El Stack nunca se desmonta: si se quita, al volver la navegación cae en la raíz "/".
+  // El error y la espera de datos van encima, tapándolo.
+  return (
+    <View className="flex-1">
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(onboarding)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="selector-hogar" options={{ presentation: 'modal' }} />
+      </Stack>
+      {conError ? (
+        <View className="absolute inset-0 bg-background">
+          <EstadoError mensaje={errorCarga ?? ''} onReintentar={refrescar} />
+          <View className="items-center px-6 pb-10">
+            <View className="w-full max-w-xs">
+              <Button title="Cerrar sesión" variant="ghost" onPress={cerrarSesion} />
+            </View>
           </View>
         </View>
-      </View>
-    );
-  }
-
-  // Con sesión pero sin los datos de este usuario aún: carga, sin redirigir.
-  if (session && !datosListos && !enRestablecer) {
-    return <Cargando />;
-  }
-
-  return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(onboarding)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="selector-hogar" options={{ presentation: 'modal' }} />
-    </Stack>
+      ) : esperandoDatos ? (
+        <View className="absolute inset-0">
+          <Cargando />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
