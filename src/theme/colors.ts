@@ -11,4 +11,9 @@ export const colors = {
   background: '#F7F8F7',
   border: '#E5E7EB',
   error: '#D64545',
+  marca: {
+    pizarra: '#2F3E46',
+    placeholder: '#6B767C',
+    sombraBoton: '#5E9C7F',
+  },
 } as const;

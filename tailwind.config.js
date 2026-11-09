@@ -22,6 +22,26 @@ module.exports = {
         background: '#F7F8F7',
         border: '#E5E7EB',
         error: '#D64545',
+        // Rediseño con Merqui: se usa por pantalla a medida que se migra cada una.
+        marca: {
+          crema: '#FFF8F0', // fondo de pantalla
+          hero: '#D6EFE2', // fondo del encabezado
+          menta: '#7BC8A4', // botón principal, foco
+          bosque: '#1F3A2E', // títulos y texto del botón
+          musgo: '#2F4A3D', // subtítulo del encabezado
+          pizarra: '#2F3E46', // texto principal
+          gris: '#4A565C', // texto secundario
+          arena: '#E6E1DA', // bordes
+          enlace: '#2E7D5B',
+        },
+      },
+      fontFamily: {
+        // En React Native cada peso es una familia distinta (cargadas en app/_layout.tsx).
+        nunito: ['Nunito_400Regular'],
+        'nunito-semibold': ['Nunito_600SemiBold'],
+        'nunito-bold': ['Nunito_700Bold'],
+        'nunito-extrabold': ['Nunito_800ExtraBold'],
+        caveat: ['Caveat_700Bold'],
       },
     },
   },
