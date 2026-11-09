@@ -19,7 +19,8 @@ export default function NuevoProducto() {
     const r = await crearProducto(hogarActivo.id, datos);
     if (r.ok) {
       toast.success('¡Producto agregado!');
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace('/productos');
     }
     return r;
   }
@@ -27,7 +28,7 @@ export default function NuevoProducto() {
   return (
     <Screen>
       <EncabezadoSecundario titulo="Nuevo producto" />
-      <FormularioProducto textoBoton="Guardar producto" onGuardar={guardar} />
+      <FormularioProducto key={hogarActivo?.id} textoBoton="Guardar producto" onGuardar={guardar} />
     </Screen>
   );
 }

@@ -20,9 +20,11 @@ export function useTiendas({ soloActivas = false }: { soloActivas?: boolean } = 
 }
 
 export function useTienda(id: string | undefined) {
+  const { hogarActivo } = useAuth();
+  const hogarId = hogarActivo?.id ?? null;
   // data === null, sin error y sin cargando: la tienda no existe o ya se borró.
-  return useConsulta<Tienda>(id ? `tienda:${id}` : null, () =>
-    supabase.from('tiendas').select('*').eq('id', id!).maybeSingle()
+  return useConsulta<Tienda>(id && hogarId ? `tienda:${hogarId}:${id}` : null, () =>
+    supabase.from('tiendas').select('*').eq('id', id!).eq('hogar_id', hogarId!).maybeSingle()
   );
 }
 

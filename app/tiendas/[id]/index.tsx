@@ -7,7 +7,7 @@ import { EliminarTienda } from '@/components/tiendas/EliminarTienda';
 import { PreciosDeTienda } from '@/components/tiendas/PreciosDeTienda';
 import { Chip, Iniciales } from '@/components/tiendas/TarjetaTienda';
 import { etiquetaTipo } from '@/components/tiendas/tipos';
-import { Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
+import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { actualizarTienda, eliminarTienda, useTienda } from '@/hooks/useTiendas';
 import { rutas } from '@/lib/rutas';
 import { useToast } from '@/providers/ToastProvider';
@@ -93,6 +93,7 @@ export default function DetalleTienda() {
     <Screen>
       <EncabezadoSecundario titulo={tienda.nombre} />
       <ScrollView contentContainerClassName="gap-5 pb-8" showsVerticalScrollIndicator={false}>
+        {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
         <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-4">
           <Iniciales nombre={tienda.nombre} activa={tienda.activa} />
           <View className="flex-1 gap-1">

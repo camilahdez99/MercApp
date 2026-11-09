@@ -125,6 +125,18 @@ export function EstadoCarga({ mensaje }: { mensaje?: string }) {
   );
 }
 
+/** Aviso breve cuando falla una recarga pero ya hay datos en pantalla. */
+export function AvisoRecarga({ mensaje, onReintentar }: { mensaje: string; onReintentar: () => void }) {
+  return (
+    <View className="flex-row items-center gap-3 rounded-2xl border border-error bg-surface px-4 py-3">
+      <Text className="flex-1 text-sm text-error">{mensaje}</Text>
+      <Pressable onPress={onReintentar} accessibilityRole="button" className="active:opacity-70">
+        <Text className="text-sm font-semibold text-primary">Reintentar</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 export function EstadoError({ mensaje, onReintentar }: { mensaje: string; onReintentar: () => void }) {
   return (
     <View className="flex-1 items-center justify-center gap-3 px-6">

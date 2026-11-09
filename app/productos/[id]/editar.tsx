@@ -5,6 +5,7 @@ import { FormularioProducto } from '@/components/productos/FormularioProducto';
 import { Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { actualizarProducto, useProducto } from '@/hooks/useProductos';
 import type { Resultado } from '@/lib/errores';
+import { rutas } from '@/lib/rutas';
 import { useToast } from '@/providers/ToastProvider';
 import type { DatosProducto } from '@/types/dominio';
 
@@ -14,11 +15,17 @@ export default function EditarProducto() {
   const toast = useToast();
   const { data: producto, cargando, error, refrescar } = useProducto(id);
 
+  function volver() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/productos');
+  }
+
   async function guardar(datos: DatosProducto): Promise<Resultado<unknown>> {
     const r = await actualizarProducto(id, datos);
     if (r.ok) {
       toast.success('¡Cambios guardados!');
-      router.back();
+      if (router.canGoBack()) router.back();
+      else router.replace(rutas.detalleProducto(id));
     }
     return r;
   }
@@ -31,7 +38,7 @@ export default function EditarProducto() {
   } else if (!producto) {
     contenido = (
       <EstadoVacio emoji="🤷" titulo="No encontramos este producto" descripcion="Puede que alguien del hogar ya lo haya eliminado.">
-        <Button title="Volver" variant="secondary" onPress={() => router.back()} />
+        <Button title="Volver" variant="secondary" onPress={volver} />
       </EstadoVacio>
     );
   } else {

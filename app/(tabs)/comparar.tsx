@@ -11,7 +11,7 @@ export default function Comparar() {
       <EstadoVacio
         emoji="🔍"
         titulo="Aún no hay nada que comparar"
-        descripcion="Cuando registres precios de tus productos, aquí podrás ver dónde está más barato cada uno. (Semana 5)"
+        descripcion="Cuando registres precios de tus productos, aquí podrás ver dónde está más barato cada uno."
       >
         <Button title="Ver mis productos" variant="secondary" onPress={() => router.push('/productos')} />
       </EstadoVacio>

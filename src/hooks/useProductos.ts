@@ -25,9 +25,11 @@ export function useProductos({ grupoId, busqueda }: { grupoId?: string; busqueda
 }
 
 export function useProducto(id: string | undefined) {
+  const { hogarActivo } = useAuth();
+  const hogarId = hogarActivo?.id ?? null;
   // data === null, sin error y sin cargando: el producto no existe o ya se borró.
-  return useConsulta<ProductoConGrupo>(id ? `producto:${id}` : null, () =>
-    supabase.from('productos').select(SELECCION).eq('id', id!).maybeSingle()
+  return useConsulta<ProductoConGrupo>(id && hogarId ? `producto:${hogarId}:${id}` : null, () =>
+    supabase.from('productos').select(SELECCION).eq('id', id!).eq('hogar_id', hogarId!).maybeSingle()
   );
 }
 

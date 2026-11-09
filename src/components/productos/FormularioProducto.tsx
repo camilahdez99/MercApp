@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 
 import { Opcion } from '@/components/productos/Opcion';
 import { SelectorGrupo } from '@/components/productos/SelectorGrupo';
-import { esTipoMedida, esUnidad, UNIDADES_POR_TIPO } from '@/components/productos/unidades';
+import { esTipoMedida, esUnidad, leerCantidad, UNIDADES_POR_TIPO } from '@/components/productos/unidades';
 import { Button, Field } from '@/components/ui';
 import { useCategorias } from '@/hooks/useGrupos';
 import type { Resultado } from '@/lib/errores';
@@ -64,14 +64,14 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
   async function guardar() {
     const nuevos: typeof errores = {};
     const nombreLimpio = nombre.trim();
-    const cant = Number(cantidad.trim().replace(',', '.'));
+    const cant = leerCantidad(cantidad);
     if (!nombreLimpio) nuevos.nombre = 'Ponle un nombre al producto.';
     if (!grupoId || !tipo) nuevos.grupo = 'Elige un grupo o crea uno nuevo.';
-    if (!cantidad.trim() || !Number.isFinite(cant) || cant <= 0) nuevos.cantidad = 'Escribe una cantidad mayor que cero.';
+    if (cant === null) nuevos.cantidad = 'Escribe una cantidad mayor que cero.';
     if (tipo && !unidad) nuevos.unidad = 'Elige la unidad.';
     setErrores(nuevos);
     setErrorGeneral(null);
-    if (Object.keys(nuevos).length > 0 || !grupoId || !unidad) return;
+    if (Object.keys(nuevos).length > 0 || !grupoId || !unidad || cant === null) return;
 
     setGuardando(true);
     const r = await onGuardar({

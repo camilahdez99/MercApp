@@ -1,14 +1,9 @@
 import { Text, View } from 'react-native';
 
-import { Button } from '@/components/ui';
+import { formatearFecha } from '@/components/productos/unidades';
+import { AvisoRecarga, Button } from '@/components/ui';
 import { usePreciosTienda } from '@/hooks/usePrecios';
 import { formatearPrecio, formatearPrecioUnidad } from '@/lib/formato';
-
-function fechaCorta(iso: string | null): string {
-  if (!iso) return '';
-  const [y, m, d] = iso.slice(0, 10).split('-');
-  return y && m && d ? `${d}/${m}/${y}` : '';
-}
 
 /** Precios vigentes de una tienda, con acceso a registrar uno nuevo. */
 export function PreciosDeTienda({ tiendaId, onRegistrar }: { tiendaId: string; onRegistrar: () => void }) {
@@ -17,6 +12,8 @@ export function PreciosDeTienda({ tiendaId, onRegistrar }: { tiendaId: string; o
   return (
     <View className="gap-3">
       <Text className="text-base font-semibold text-ink">Precios en esta tienda</Text>
+
+      {error && precios.length > 0 ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
 
       {cargando ? (
         <Text className="text-sm text-ink-muted">Cargando precios...</Text>
@@ -45,7 +42,7 @@ export function PreciosDeTienda({ tiendaId, onRegistrar }: { tiendaId: string; o
                   {p.productos?.nombre ?? 'Producto'}
                 </Text>
                 <Text className="text-xs text-ink-muted" numberOfLines={1}>
-                  {[p.productos?.marca, fechaCorta(p.fecha)].filter(Boolean).join(' · ')}
+                  {[p.productos?.marca, formatearFecha(p.fecha)].filter(Boolean).join(' · ')}
                 </Text>
               </View>
               <View className="items-end">

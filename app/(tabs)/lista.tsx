@@ -8,7 +8,7 @@ export default function MiLista() {
       <EstadoVacio
         emoji="🧺"
         titulo="Tu lista está vacía"
-        descripcion="Agrega productos desde el comparador para armar tu lista de mercado y optimizarla. (Semana 5)"
+        descripcion="Agrega productos desde el comparador para armar tu lista de mercado y optimizarla."
       />
     </Screen>
   );

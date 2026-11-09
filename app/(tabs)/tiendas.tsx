@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 
 import { EncabezadoHogar } from '@/components/EncabezadoHogar';
 import { TarjetaTienda } from '@/components/tiendas/TarjetaTienda';
-import { Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
+import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { useTiendas } from '@/hooks/useTiendas';
 import { rutas } from '@/lib/rutas';
 
@@ -49,6 +49,7 @@ export default function Tiendas() {
           contentContainerClassName="pb-4"
           refreshing={refrescando}
           onRefresh={refrescar}
+          ListHeaderComponent={error ? <View className="mb-3"><AvisoRecarga mensaje={error} onReintentar={refrescar} /></View> : undefined}
           ListFooterComponent={
             <View className="mt-4">
               <Button title="Agregar tienda" onPress={() => router.push('/tiendas/nueva')} />
