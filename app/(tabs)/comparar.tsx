@@ -1,20 +1,33 @@
-import { useRouter } from 'expo-router';
+import { useState } from 'react';
 
-import { EncabezadoHogar } from '@/components/EncabezadoHogar';
-import { Button, EstadoVacio, Screen } from '@/components/ui';
+import { BuscadorComparar, type Seleccion } from '@/components/comparar/BuscadorComparar';
+import { ComparacionGrupo } from '@/components/comparar/ComparacionGrupo';
+import { ComparacionProducto } from '@/components/comparar/ComparacionProducto';
 
 export default function Comparar() {
-  const router = useRouter();
-  return (
-    <Screen>
-      <EncabezadoHogar titulo="Comparar" />
-      <EstadoVacio
-        emoji="🔍"
-        titulo="Aún no hay nada que comparar"
-        descripcion="Cuando registres precios de tus productos, aquí podrás ver dónde está más barato cada uno."
-      >
-        <Button title="Ver mis productos" variant="secondary" onPress={() => router.push('/productos')} />
-      </EstadoVacio>
-    </Screen>
-  );
+  const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
+  const volver = () => setSeleccion(null);
+  const elegirProducto = (id: string, titulo: string) => setSeleccion({ tipo: 'producto', id, titulo });
+
+  if (seleccion?.tipo === 'grupo')
+    return (
+      <ComparacionGrupo
+        key={seleccion.id}
+        grupoId={seleccion.id}
+        titulo={seleccion.titulo}
+        onVolver={volver}
+        onElegirProducto={elegirProducto}
+      />
+    );
+  if (seleccion?.tipo === 'producto')
+    return (
+      <ComparacionProducto
+        key={seleccion.id}
+        productoId={seleccion.id}
+        titulo={seleccion.titulo}
+        onVolver={volver}
+        onElegirProducto={elegirProducto}
+      />
+    );
+  return <BuscadorComparar onElegir={setSeleccion} />;
 }

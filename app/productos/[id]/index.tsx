@@ -149,6 +149,13 @@ export default function DetalleProducto() {
             ))
           )}
           <Button title="Registrar precio" onPress={registrarPrecio} />
+          {precios.length > 0 ? (
+            <Button
+              title="Ver historial"
+              variant="secondary"
+              onPress={() => router.push({ pathname: '/productos/[id]/historial', params: { id: producto.id } })}
+            />
+          ) : null}
         </View>
 
         <View className="gap-3">
