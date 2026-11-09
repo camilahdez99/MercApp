@@ -4,13 +4,17 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { EncabezadoSecundario } from '@/components/EncabezadoSecundario';
 import { formatearFecha, formatearPresentacion } from '@/components/productos/unidades';
-import { Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
+import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { useCategorias } from '@/hooks/useGrupos';
 import { usePreciosProducto } from '@/hooks/usePrecios';
 import { eliminarProducto, useProducto } from '@/hooks/useProductos';
 import { formatearPrecio, formatearPrecioUnidad } from '@/lib/formato';
 import { rutas } from '@/lib/rutas';
 import { useToast } from '@/providers/ToastProvider';
+
+function estaActiva(p: { tiendas: { activa: boolean } | null }): boolean {
+  return p.tiendas?.activa ?? true;
+}
 
 export default function DetalleProducto() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +29,11 @@ export default function DetalleProducto() {
   const [eliminando, setEliminando] = useState(false);
   const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
+  function volver() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/productos');
+  }
+
   async function eliminar() {
     setEliminando(true);
     setErrorEliminar(null);
@@ -36,7 +45,7 @@ export default function DetalleProducto() {
       return;
     }
     toast.success('Producto eliminado');
-    router.back();
+    volver();
   }
 
   if (cargando) {
@@ -60,12 +69,15 @@ export default function DetalleProducto() {
       <Screen>
         <EncabezadoSecundario titulo="Producto" />
         <EstadoVacio emoji="🤷" titulo="No encontramos este producto" descripcion="Puede que alguien del hogar ya lo haya eliminado.">
-          <Button title="Volver" variant="secondary" onPress={() => router.back()} />
+          <Button title="Volver" variant="secondary" onPress={volver} />
         </EstadoVacio>
       </Screen>
     );
   }
 
+  // El mejor precio se calcula solo entre tiendas activas; las inactivas van al final.
+  const activas = precios.filter(estaActiva);
+  const ordenados = [...activas, ...precios.filter((p) => !estaActiva(p))];
   const grupo = producto.grupos_equivalencia;
   const categoria = categorias.find((c) => c.id === grupo?.categoria_id)?.nombre ?? null;
   const detalle = [producto.marca, formatearPresentacion(producto.cantidad, producto.unidad)]
@@ -77,6 +89,7 @@ export default function DetalleProducto() {
     <Screen>
       <EncabezadoSecundario titulo={producto.nombre} />
       <ScrollView contentContainerClassName="gap-5 pb-10" showsVerticalScrollIndicator={false}>
+        {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
         <View className="gap-1 rounded-2xl border border-border bg-surface p-4">
           <Text className="text-lg font-semibold text-ink">{producto.nombre}</Text>
           <Text className="text-sm text-ink-muted">{detalle}</Text>
@@ -86,6 +99,9 @@ export default function DetalleProducto() {
 
         <View className="gap-3">
           <Text className="text-base font-semibold text-ink">Precios actuales</Text>
+          {errorPrecios && precios.length > 0 ? (
+            <AvisoRecarga mensaje={errorPrecios} onReintentar={refrescarPrecios} />
+          ) : null}
           {cargandoPrecios ? (
             <Text className="text-sm text-ink-muted">Cargando precios...</Text>
           ) : errorPrecios && precios.length === 0 ? (
@@ -102,7 +118,7 @@ export default function DetalleProducto() {
               </Text>
             </View>
           ) : (
-            precios.map((p, i) => (
+            ordenados.map((p) => (
               <View
                 key={`${p.tienda_id}`}
                 className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-4"
@@ -110,7 +126,7 @@ export default function DetalleProducto() {
                 <View className="flex-1 gap-0.5">
                   <Text className="text-base font-semibold text-ink" numberOfLines={1}>
                     {p.tiendas?.nombre ?? 'Tienda'}
-                    {p.tiendas && !p.tiendas.activa ? ' (inactiva)' : ''}
+                    {estaActiva(p) ? '' : ' (inactiva)'}
                   </Text>
                   <Text className="text-xs text-ink-muted">
                     {p.fecha ? `Actualizado el ${formatearFecha(p.fecha)}` : ''}
@@ -123,7 +139,7 @@ export default function DetalleProducto() {
                 </View>
                 <View className="items-end gap-1">
                   <Text className="text-lg font-bold text-ink">{p.valor != null ? formatearPrecio(p.valor) : ''}</Text>
-                  {i === 0 && precios.length > 1 ? (
+                  {p === ordenados[0] && estaActiva(p) && activas.length > 1 ? (
                     <View className="rounded-full bg-primary-tint px-2 py-0.5">
                       <Text className="text-xs font-semibold text-primary-dark">Mejor precio</Text>
                     </View>

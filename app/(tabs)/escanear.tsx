@@ -6,7 +6,7 @@ export default function Escanear() {
       <EstadoVacio
         emoji="📷"
         titulo="Registrar precio con foto"
-        descripcion="Toma una foto de la etiqueta y la IA leerá el producto y el precio por ti. (Semana 6)"
+        descripcion="Toma una foto de la etiqueta y la IA leerá el producto y el precio por ti."
       />
     </Screen>
   );

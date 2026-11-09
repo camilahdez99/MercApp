@@ -29,6 +29,22 @@ export function formatearPresentacion(cantidad: number, unidad: string): string 
   return `${String(cantidad).replace('.', ',')} ${unidad}`;
 }
 
+/**
+ * Lee la cantidad escrita por el usuario. Coma = decimal; punto con grupos de 3 dígitos
+ * (1.000, 1.000,5) = miles; cualquier otro punto = decimal (algunos teclados solo dan punto).
+ * Devuelve null si está vacía, es inválida o no es mayor que cero.
+ */
+export function leerCantidad(texto: string): number | null {
+  const t = texto.replace(/\s+/g, '');
+  let normal: string;
+  if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(t)) normal = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d*,\d+$|^\d+$/.test(t)) normal = t.replace(',', '.');
+  else if (/^\d*\.\d+$/.test(t)) normal = t;
+  else return null;
+  const n = Number(normal);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 /** dd/mm/aaaa, sin Intl. */
 export function formatearFecha(iso: string | null): string {
   if (!iso) return '';

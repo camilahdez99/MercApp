@@ -25,6 +25,8 @@ type AuthState = {
   hogarActivo: HogarConRol | null;
   /** Mensaje en español si no se pudieron cargar perfil/hogares; null si todo bien. */
   errorCarga: string | null;
+  /** true si no hay sesión, si los datos cargados son de este usuario, o si hubo error de carga. */
+  datosListos: boolean;
   refrescar: () => Promise<void>;
   cambiarHogar: (hogarId: string) => Promise<void>;
   cerrarSesion: () => Promise<void>;
@@ -39,12 +41,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [hogares, setHogares] = useState<HogarConRol[]>([]);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const ultimaCarga = useRef(0);
-  const datosDe = useRef<string | null>(null); // usuario cuyos datos ya están cargados
+  const datosDeRef = useRef<string | null>(null); // usuario cuyos datos ya están cargados
+  const [datosDe, setDatosDe] = useState<string | null>(null); // espejo reactivo del ref
 
   const cargarDatos = useCallback(async (userId: string | undefined) => {
     const carga = ++ultimaCarga.current;
     if (!userId) {
-      datosDe.current = null;
+      datosDeRef.current = null;
+      setDatosDe(null);
       setPerfil(null);
       setHogares([]);
       setErrorCarga(null);
@@ -78,8 +82,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (carga !== ultimaCarga.current) return; // llegó una carga más nueva
     // Esto también corre al renovar la sesión. Si ya hay datos de este usuario, un fallo
     // pasajero no debe vaciarlos ni tapar la pantalla, o se perdería lo escrito (TRD §7).
-    if (fallo && datosDe.current === userId) return;
-    datosDe.current = fallo ? null : userId;
+    if (fallo && datosDeRef.current === userId) return;
+    datosDeRef.current = fallo ? null : userId;
+    setDatosDe(fallo ? null : userId);
     setPerfil(perfilNuevo);
     setHogares(listaNueva);
     setErrorCarga(fallo);
@@ -136,6 +141,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return activo ?? hogares[0];
   }, [hogares, perfil?.hogar_activo_id]);
 
+  const datosListos = !session || datosDe === session.user.id || errorCarga !== null;
+
   const value: AuthState = {
     cargando,
     session,
@@ -143,6 +150,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     hogares,
     hogarActivo,
     errorCarga,
+    datosListos,
     refrescar,
     cambiarHogar,
     cerrarSesion,

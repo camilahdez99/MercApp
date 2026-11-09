@@ -45,7 +45,13 @@ export default function SelectorHogar() {
     setCargando(false);
     if (error) return setError(mensajeError(error));
     await refrescar();
-    if (data) await cambiarHogar(data);
+    if (data) {
+      try {
+        await cambiarHogar(data);
+      } catch (e) {
+        toast.error(mensajeError(e, 'Creamos el hogar, pero no pudimos cambiarte a él. Elígelo en la lista.'));
+      }
+    }
     router.back();
   }
 

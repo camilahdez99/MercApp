@@ -26,14 +26,15 @@ export default function NuevaTienda() {
       return r;
     }
     toast.success('¡Tienda agregada!');
-    router.back();
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/tiendas');
     return r;
   }
 
   return (
     <Screen>
       <EncabezadoSecundario titulo="Nueva tienda" />
-      <FormularioTienda textoBoton="Guardar tienda" onGuardar={guardar} />
+      <FormularioTienda key={hogarActivo?.id} textoBoton="Guardar tienda" onGuardar={guardar} />
     </Screen>
   );
 }
