@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 
 import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
@@ -42,7 +43,7 @@ export default function Recuperar() {
       <View className="flex-1 justify-center px-6">
         <View className="mb-6 gap-1">
           <Titulo>Recuperar contraseña</Titulo>
-          <Subtitulo>Te enviaremos un código de 6 dígitos a tu correo para crear una nueva.</Subtitulo>
+          <Subtitulo>Te enviaremos un código de {DIGITOS_CODIGO} dígitos a tu correo para crear una nueva.</Subtitulo>
         </View>
 
         <View className="gap-4">

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
@@ -28,8 +29,8 @@ export default function Restablecer() {
       setError('No encontramos el correo. Vuelve a pedir el código.');
       return;
     }
-    if (!verificado && codigo.trim().length !== 6) {
-      setError('El código tiene 6 dígitos.');
+    if (!verificado && codigo.trim().length !== DIGITOS_CODIGO) {
+      setError(`El código tiene ${DIGITOS_CODIGO} dígitos.`);
       return;
     }
     if (password.length < 6) {
@@ -100,7 +101,7 @@ export default function Restablecer() {
         <View className="mb-6 gap-1">
           <Titulo>Crea tu nueva contraseña</Titulo>
           <Subtitulo>
-            Te enviamos un código de 6 dígitos{correo ? ` a ${correo}` : ''}. Escríbelo y elige tu
+            Te enviamos un código de {DIGITOS_CODIGO} dígitos{correo ? ` a ${correo}` : ''}. Escríbelo y elige tu
             contraseña nueva.
           </Subtitulo>
         </View>
@@ -111,8 +112,8 @@ export default function Restablecer() {
             value={codigo}
             onChangeText={(t) => setCodigo(t.replace(/[^0-9]/g, ''))}
             keyboardType="number-pad"
-            maxLength={6}
-            placeholder="123456"
+            maxLength={DIGITOS_CODIGO}
+            placeholder={'0'.repeat(DIGITOS_CODIGO)}
             editable={!verificado}
             autoFocus
           />

@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
@@ -24,8 +25,8 @@ export default function Confirmar() {
       setError('No encontramos el correo. Vuelve a registrarte.');
       return;
     }
-    if (codigo.trim().length !== 6) {
-      setError('El código tiene 6 dígitos.');
+    if (codigo.trim().length !== DIGITOS_CODIGO) {
+      setError(`El código tiene ${DIGITOS_CODIGO} dígitos.`);
       return;
     }
     setCargando(true);
@@ -73,7 +74,7 @@ export default function Confirmar() {
         <View className="mb-6 gap-1">
           <Titulo>Confirma tu correo</Titulo>
           <Subtitulo>
-            Te enviamos un código de 6 dígitos{correo ? ` a ${correo}` : ''}. Escríbelo para activar
+            Te enviamos un código de {DIGITOS_CODIGO} dígitos{correo ? ` a ${correo}` : ''}. Escríbelo para activar
             tu cuenta.
           </Subtitulo>
         </View>
@@ -84,8 +85,8 @@ export default function Confirmar() {
             value={codigo}
             onChangeText={(t) => setCodigo(t.replace(/[^0-9]/g, ''))}
             keyboardType="number-pad"
-            maxLength={6}
-            placeholder="123456"
+            maxLength={DIGITOS_CODIGO}
+            placeholder={'0'.repeat(DIGITOS_CODIGO)}
             error={error}
             autoFocus
           />
