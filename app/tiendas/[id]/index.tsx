@@ -136,7 +136,9 @@ export default function DetalleTienda() {
           <Button
             title="Editar tienda"
             variant="secondary"
-            onPress={() => router.push(`/tiendas/${tienda.id}/editar`)}
+            onPress={() =>
+              router.push({ pathname: '/tiendas/[id]/editar', params: { id: tienda.id } })
+            }
             disabled={ocupado}
           />
           <EliminarTienda
