@@ -43,7 +43,7 @@ Documentos de contexto en `/docs`: PRD, TRD, APP_FLOW, DESIGN_BRIEF, BACKEND_SCH
 
 ## Semana 5 — 2 al 8 de noviembre: Comparador, lista de mercado optimizada y sustitución de productos
 - [ ] Buscador (grupos y productos) + comparador por producto y por grupo (solo tiendas activas).
-- [ ] Historial de precios + gráfica (victory-native).
+- [ ] Historial de precios + gráfica (`react-native-svg`, ver TRD).
 - [ ] Mi lista con necesidades genéricas.
 - [ ] Funciones puras + pruebas Vitest (unidades, `costoConPromo`, escenarios).
 - [ ] Edge Function `optimizar-lista` + pantalla con los dos escenarios (ahorro vs. tienda de referencia, PRD §6).

@@ -12,7 +12,7 @@
 | IA de lectura de precios | Gemini Flash (API), con otros modelos de Gemini como respaldo si uno falla o está saturado |
 | Notificaciones | Expo Notifications (push) + triggers de Postgres |
 | PDF y compartir | expo-print + expo-sharing |
-| Gráficas (estadísticas) | victory-native |
+| Gráficas | `react-native-svg` con componente propio (victory-native 43 exige Skia ≥2.15.1, sin publicar al 2026-11; además no corre directo en web) |
 | Control de versiones | Git + GitHub, tablero en GitHub Projects |
 | Build / distribución | EAS Build (APK), Expo Go para desarrollo |
 
