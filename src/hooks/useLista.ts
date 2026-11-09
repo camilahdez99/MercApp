@@ -19,6 +19,9 @@ export type ProductoPreferido = {
 export type ItemLista = Tables<'lista_items'> & {
   grupos_equivalencia: { nombre: string; tipo_medida: string } | null;
   producto_preferido: ProductoPreferido | null;
+  /** Lo que dejó el escenario elegido en "Optimizar"; null si la lista no tiene escenario aplicado. */
+  producto_asignado: ProductoPreferido | null;
+  tienda_asignada: { nombre: string } | null;
 };
 
 export type ListaConItems = Lista & { lista_items: ItemLista[] };
@@ -33,7 +36,9 @@ export type DatosItemLista = {
 
 const SELECCION =
   '*, lista_items(*, grupos_equivalencia(nombre, tipo_medida), ' +
-  'producto_preferido:productos!lista_items_producto_preferido_id_fkey(nombre, marca, cantidad, unidad))';
+  'producto_preferido:productos!lista_items_producto_preferido_id_fkey(nombre, marca, cantidad, unidad), ' +
+  'producto_asignado:productos!lista_items_producto_asignado_id_fkey(nombre, marca, cantidad, unidad), ' +
+  'tienda_asignada:tiendas!lista_items_tienda_asignada_id_fkey(nombre))';
 
 /** Lista activa del hogar con sus ítems. lista === null: todavía no hay (se crea con el primer ítem). */
 export function useLista() {
@@ -80,8 +85,31 @@ export async function agregarItem(
   return r;
 }
 
-export function actualizarItem(id: string, cambios: DatosItemLista): Promise<Resultado<{ id: string }>> {
-  return aResultado(supabase.from('lista_items').update(cambios).eq('id', id).select('id').single());
+/**
+ * Guarda los cambios de una necesidad. Si cambia el grupo, la cantidad, la unidad o el preferido,
+ * lo que dejó el optimizador deja de valer y se borra (el ítem queda sin asignar).
+ */
+export function actualizarItem(
+  anterior: ItemLista,
+  cambios: DatosItemLista
+): Promise<Resultado<{ id: string }>> {
+  const cambio =
+    anterior.grupo_id !== cambios.grupo_id ||
+    anterior.cantidad !== cambios.cantidad ||
+    anterior.unidad !== cambios.unidad ||
+    anterior.producto_preferido_id !== cambios.producto_preferido_id;
+  const limpiar = cambio
+    ? {
+        producto_asignado_id: null,
+        tienda_asignada_id: null,
+        unidades_a_comprar: null,
+        precio_estimado: null,
+        promocion_id: null,
+      }
+    : {};
+  return aResultado(
+    supabase.from('lista_items').update({ ...cambios, ...limpiar }).eq('id', anterior.id).select('id').single()
+  );
 }
 
 export function eliminarItem(id: string): Promise<Resultado<{ id: string }>> {

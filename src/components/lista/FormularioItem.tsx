@@ -19,6 +19,8 @@ import type { Grupo } from '@/types/dominio';
 type Props = {
   /** Ítem que se edita; sin él, es una necesidad nueva. */
   inicial?: ItemLista;
+  /** Para una necesidad nueva que ya trae grupo (y, si se sabe, producto preferido), como al venir del comparador. */
+  valoresIniciales?: { grupo: { id: string; nombre: string; tipo: string }; productoId: string | null };
   /** Ítems que ya están en la lista, para avisar si el grupo se repite. */
   existentes: ItemLista[];
   textoBoton: string;
@@ -31,15 +33,15 @@ function textoCantidad(n: number): string {
 }
 
 /** Agregar o editar una necesidad: grupo, cantidad y unidad opcionales, producto preferido opcional. */
-export function FormularioItem({ inicial, existentes, textoBoton, onGuardar, onCancelar }: Props) {
+export function FormularioItem({ inicial, valoresIniciales, existentes, textoBoton, onGuardar, onCancelar }: Props) {
   const [grupo, setGrupo] = useState<{ id: string; nombre: string; tipo: string } | null>(
     inicial?.grupos_equivalencia
       ? { id: inicial.grupo_id, nombre: inicial.grupos_equivalencia.nombre, tipo: inicial.grupos_equivalencia.tipo_medida }
-      : null
+      : (valoresIniciales?.grupo ?? null)
   );
   const [cantidad, setCantidad] = useState(inicial ? textoCantidad(inicial.cantidad) : '');
   const [unidad, setUnidad] = useState<Unidad | null>((inicial?.unidad as Unidad | null) ?? null);
-  const [productoId, setProductoId] = useState<string | null>(inicial?.producto_preferido_id ?? null);
+  const [productoId, setProductoId] = useState<string | null>(inicial?.producto_preferido_id ?? valoresIniciales?.productoId ?? null);
   const [guardando, setGuardando] = useState(false);
   const [errorGrupo, setErrorGrupo] = useState<string | null>(null);
   const [errorCantidad, setErrorCantidad] = useState<string | null>(null);

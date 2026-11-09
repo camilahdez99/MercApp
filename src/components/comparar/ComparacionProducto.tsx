@@ -2,6 +2,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { buscarSustitucion, ordenarPorPrecioUnidad, textoVariacion } from '@/components/comparar/calculos';
+import { AgregarALista } from '@/components/comparar/AgregarALista';
 import { EncabezadoVolver } from '@/components/comparar/EncabezadoVolver';
 import { SugerenciaSustitucion } from '@/components/comparar/SugerenciaSustitucion';
 import { TarjetaOferta } from '@/components/comparar/TarjetaOferta';
@@ -116,6 +117,10 @@ export function ComparacionProducto({ productoId, titulo, onVolver, onElegirProd
         <Text className="text-base font-semibold text-ink">Precios por tienda{refrescando ? '...' : ''}</Text>
         {lista}
         {propias.length > 0 ? <Button title="Ver historial" variant="secondary" onPress={verHistorial} /> : null}
+        <AgregarALista
+          grupo={{ id: producto.grupo_id, nombre: producto.grupos_equivalencia.nombre, tipo: producto.grupos_equivalencia.tipo_medida }}
+          productoId={producto.id}
+        />
       </ScrollView>
     </Screen>
   );

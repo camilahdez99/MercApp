@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 import { ETIQUETA_PROMO, tipoAhorro } from '@/components/optimizar/calculos';
 import { Button } from '@/components/ui';
-import type { EscenarioSalida } from '@/hooks/useOptimizador';
+import type { EscenarioSalida, ResultadoOptimizacion } from '@/hooks/useOptimizador';
 import { formatearPrecio } from '@/lib/formato';
 
 /** Lo que la pantalla sabe de cada necesidad y de cada producto, para ponerles nombre. */
@@ -12,7 +12,10 @@ type Props = {
   escenario: EscenarioSalida;
   titulo: string;
   descripcion: string;
-  masBarato: boolean;
+  /** Chip del escenario: "Más barato", "Más completo" o ninguno. */
+  chip: 'Más barato' | 'Más completo' | null;
+  /** Con qué se calculó el ahorro: la tienda de referencia o el promedio de las tiendas. */
+  modoReferencia: ResultadoOptimizacion['referencia']['modo'];
   items: ReadonlyMap<string, DatosItem>;
   productos: ReadonlyMap<string, string>;
   aplicando: boolean;
@@ -30,7 +33,8 @@ export function TarjetaEscenario({
   escenario: e,
   titulo,
   descripcion,
-  masBarato,
+  chip,
+  modoReferencia,
   items,
   productos,
   aplicando,
@@ -42,10 +46,11 @@ export function TarjetaEscenario({
   const ahorro = tipoAhorro(e.ahorro);
   const hayLineas = e.tiendas.length > 0;
   const numTiendas = e.tiendas.length;
+  const conReferencia = modoReferencia === 'tienda' ? 'que en tu tienda de referencia' : 'que el promedio de tus tiendas';
 
   return (
     <View
-      className={`gap-3 rounded-2xl border bg-surface p-4 ${masBarato ? 'border-primary' : 'border-border'}`}
+      className={`gap-3 rounded-2xl border bg-surface p-4 ${chip ? 'border-primary' : 'border-border'}`}
       accessibilityLabel={`Escenario ${titulo}`}
     >
       <View className="flex-row items-start justify-between gap-2">
@@ -53,9 +58,9 @@ export function TarjetaEscenario({
           <Text className="text-base font-semibold text-ink">{titulo}</Text>
           <Text className="text-xs text-ink-muted">{descripcion}</Text>
         </View>
-        {masBarato ? (
+        {chip ? (
           <View className="rounded-full bg-primary-tint px-3 py-1">
-            <Text className="text-xs font-semibold text-primary-dark">Más barato</Text>
+            <Text className="text-xs font-semibold text-primary-dark">{chip}</Text>
           </View>
         ) : null}
       </View>
@@ -71,11 +76,11 @@ export function TarjetaEscenario({
           ) : null}
           {ahorro === 'extra' && e.ahorro !== null ? (
             <Text className="text-sm font-semibold text-ink-muted">
-              Pagas {formatearPrecio(Math.abs(e.ahorro))} más que en tu tienda de referencia
+              Pagas {formatearPrecio(Math.abs(e.ahorro))} más {conReferencia}
             </Text>
           ) : null}
           {ahorro === 'igual' ? (
-            <Text className="text-sm text-ink-muted">Pagas lo mismo que en tu tienda de referencia</Text>
+            <Text className="text-sm text-ink-muted">Pagas lo mismo {conReferencia}</Text>
           ) : null}
           {ahorro === 'sin_dato' ? (
             <Text className="text-xs text-ink-muted">Aún no hay precios para calcular tu ahorro.</Text>
