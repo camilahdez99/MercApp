@@ -52,11 +52,11 @@ Documentos de contexto en `/docs`: PRD, TRD, APP_FLOW, DESIGN_BRIEF, BACKEND_SCH
 **Criterio de salida:** una lista con ≥3 necesidades muestra ambos escenarios con total y ahorro.
 
 ## Semana 6 — 9 al 15 de noviembre: Registro de precios por foto con IA y exportación de la lista
-- [ ] Cámara o galería (`expo-image-picker`, también sirve en web) + compresión (`expo-image-manipulator`) + subida al bucket privado `etiquetas`.
-- [ ] Edge Function `leer-etiqueta` (Gemini Flash, prompt fijo, schema JSON con confianza por campo).
-- [ ] Formulario de confirmación con indicador de confianza, tienda sugerida y fecha de captura.
-- [ ] Guardar `lectura_ia` y `confianza_ia`; medir acierto con ≥20 fotos reales.
-- [ ] Exportar, imprimir y compartir la lista (`expo-print` + `expo-sharing`).
+- [x] Cámara o galería (`expo-image-picker`, también sirve en web) + compresión (`expo-image-manipulator`) + subida al bucket privado `etiquetas`.
+- [x] Edge Function `leer-etiqueta` (Gemini Flash, prompt fijo, schema JSON con confianza por campo).
+- [x] Formulario de confirmación con indicador de confianza, tienda sugerida y fecha de captura.
+- [ ] Guardar `lectura_ia` y `confianza_ia` (hecho); medir acierto con ≥20 fotos reales (`scripts/12_acierto_ia.sql`, pendiente).
+- [x] Exportar, imprimir y compartir la lista (`expo-print` + `expo-sharing`).
 
 **Criterio de salida:** se registra un precio completo tomando solo una foto, con confirmación.
 

@@ -156,7 +156,24 @@ async function leerPeticion(req: Request): Promise<PeticionEtiqueta> {
 
 // --- Gemini -------------------------------------------------------------------------
 
+/** Gemini responde 503 cuando está saturado: se reintenta una vez tras una pausa corta. */
 async function leerConGemini(llave: string, mime: string, base64: string): Promise<string> {
+  try {
+    return await intentoGemini(llave, mime, base64);
+  } catch (e) {
+    if (!(e instanceof ErrorReintentable)) throw e;
+    await new Promise((r) => setTimeout(r, 1500));
+    try {
+      return await intentoGemini(llave, mime, base64);
+    } catch (e2) {
+      throw e2 instanceof ErrorReintentable ? new ErrorEtiquetaHttp('ia_fallo') : e2;
+    }
+  }
+}
+
+class ErrorReintentable extends Error {}
+
+async function intentoGemini(llave: string, mime: string, base64: string): Promise<string> {
   const control = new AbortController();
   const timer = setTimeout(() => control.abort(), TIMEOUT_MS);
   let res: Response;
@@ -182,6 +199,10 @@ async function leerConGemini(llave: string, mime: string, base64: string): Promi
   }
 
   if (res.status === 429) throw new ErrorEtiquetaHttp('ia_sin_cupo');
+  if (res.status === 503 || res.status === 500) {
+    console.error('[leer-etiqueta] gemini: estado', res.status);
+    throw new ErrorReintentable();
+  }
   if (!res.ok) {
     // Solo el estado: el cuerpo podría repetir datos de la petición.
     console.error('[leer-etiqueta] gemini: estado', res.status);

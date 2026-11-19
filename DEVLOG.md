@@ -11,6 +11,18 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 ### Hecho
 - Rediseño con Merqui unido a `main` (`22d1fa0`), solo local.
 - API key de Gemini guardada por la usuaria como secreto `GEMINI_API_KEY` de Edge Functions.
+- **Semana 6 implementada** (tres ramas en paralelo, unidas a `main`):
+  - Foto → confirmación → precio: `app/(tabs)/escanear.tsx`, `app/precios/confirmar-foto.tsx`, `src/hooks/useLecturaEtiqueta.ts`. Cámara o galería, compresión a 1600 px, subida al bucket `etiquetas`, punto de confianza por campo, tienda y producto sugeridos, fecha del EXIF. Si la IA falla, formulario a mano sin perder la foto; si se cancela, la foto se borra.
+  - Edge Function `leer-etiqueta` (modelo `gemini-3.6-flash`, salida JSON con esquema, confianza propia además de la del modelo, un reintento si Gemini responde 503). Contrato en `supabase/functions/_shared/etiqueta.ts`.
+  - Migraciones `sugerir_productos` / `sugerir_tienda` (aplicadas) y ajuste `sugerencias_sin_tildes`: "ÉXITO" no encontraba "exito la central" (similitud 0,15); ahora se compara sin tildes y por palabra, y solo se sugieren productos con similitud ≥ 0,3.
+  - "Compartir o imprimir lista" en Mi lista (`src/lib/exportarLista.ts`).
+  - `scripts/12_acierto_ia.sql`: porcentaje de acierto por campo.
+- **Criterio de salida de la semana 6 comprobado en vivo** en la web: etiqueta de prueba (arroz blanco Diana 500 g, $4.500, Éxito) leída con todos los campos correctos y confianza ≥ 0,99, tienda y producto sugeridos, precio guardado con `origen = 'foto'`. El primer intento recibió 503 de Gemini y la app pasó a registro manual como se esperaba.
+
+### Pendiente
+- Medir acierto con ≥20 fotos reales tomadas con el celular y correr `scripts/12_acierto_ia.sql`.
+- Probar en un celular la cámara y el PDF de la lista compartida.
+- Observado: en la web, mientras el navegador pasa de oculto a visible, la app recarga perfil y hogares varias veces (eventos de sesión de Supabase). No viene de este trabajo; revisar si molesta.
 
 ### Decisiones
 - **Fotos con Gemini Flash multimodal** y no OCR clásico: entiende la etiqueta y devuelve nombre, marca, presentación y precio con confianza por campo; el usuario confirma antes de guardar.
