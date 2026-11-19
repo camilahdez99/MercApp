@@ -13,5 +13,5 @@
     "expo-env.d.ts",
     "nativewind-env.d.ts"
   ],
-  "exclude": ["node_modules", "supabase/functions/optimizar-lista", "vitest.config.ts"]
+  "exclude": ["node_modules", "supabase/functions/optimizar-lista", "supabase/functions/leer-etiqueta", "vitest.config.ts"]
 }
