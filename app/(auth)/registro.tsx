@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Link, Stack, useRouter } from 'expo-router';
 
-import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
+import { Button, Field } from '@/components/ui';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
@@ -60,17 +61,18 @@ export default function Registro() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background"
+    <PantallaMerqui
+      burbuja="¡Qué bueno verte!"
+      titulo="Crea tu cuenta"
+      subtitulo={
+        <>
+          Empieza a <Text className="font-caveat text-[24px] text-marca-bosque">comparar</Text> precios en tu
+          barrio
+        </>
+      }
     >
       <Stack.Screen options={{ headerShown: false }} />
-      <View className="flex-1 justify-center px-6">
-        <View className="mb-6 gap-1">
-          <Titulo>Crea tu cuenta</Titulo>
-          <Subtitulo>Empieza a comparar precios en tu barrio</Subtitulo>
-        </View>
-
+      <View className="flex-1 px-6 pt-7">
         <View className="gap-4">
           <Field label="Nombre" value={nombre} onChangeText={setNombre} placeholder="Tu nombre" />
           <Field
@@ -94,12 +96,12 @@ export default function Registro() {
         </View>
 
         <View className="mt-10 flex-row justify-center gap-1">
-          <Text className="text-sm text-ink-muted">¿Ya tienes cuenta?</Text>
+          <Text className="font-normal text-sm text-ink-muted">¿Ya tienes cuenta?</Text>
           <Link href="/(auth)/login">
             <Text className="text-sm font-semibold text-primary">Entra</Text>
           </Link>
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </PantallaMerqui>
   );
 }

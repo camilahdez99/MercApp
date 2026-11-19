@@ -2,6 +2,11 @@ import '../global.css';
 
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { Caveat_700Bold } from '@expo-google-fonts/caveat/700Bold';
+import { Nunito_400Regular } from '@expo-google-fonts/nunito/400Regular';
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
+import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments } from 'expo-router';
@@ -17,7 +22,16 @@ import { colors } from '@/theme/colors';
 
 // Lleva al usuario al grupo de pantallas correcto según sesión y hogar.
 function Gate() {
-  const { cargando, session, hogares, errorCarga, datosListos, refrescar, cerrarSesion } = useAuth();
+  const {
+    cargando,
+    session,
+    hogares,
+    errorCarga,
+    datosListos,
+    tutorialPendiente,
+    refrescar,
+    cerrarSesion,
+  } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
@@ -38,11 +52,18 @@ function Gate() {
       if (!enAuth) router.replace('/(auth)/login');
     } else if (hogares.length === 0) {
       if (!enOnboarding) router.replace('/(onboarding)/hogar');
-    } else if (enAuth || enOnboarding || (segments as string[]).length === 0) {
+    } else if (tutorialPendiente) {
+      if ((grupo as string) !== 'tutorial') router.replace('/tutorial');
+    } else if (
+      enAuth ||
+      enOnboarding ||
+      (grupo as string) === 'tutorial' ||
+      (segments as string[]).length === 0
+    ) {
       // segments vacío = ruta raíz "/" (app/index.tsx), que solo es un spinner de arranque.
       router.replace('/(tabs)');
     }
-  }, [cargando, session, datosListos, hogares.length, errorCarga, segments, router]);
+  }, [cargando, session, datosListos, hogares.length, errorCarga, tutorialPendiente, segments, router]);
 
   if (cargando) {
     return <Cargando />;
@@ -60,6 +81,7 @@ function Gate() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="tutorial" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="selector-hogar" options={{ presentation: 'modal' }} />
       </Stack>
       {conError ? (
@@ -90,7 +112,14 @@ function Cargando() {
 
 export default function RootLayout() {
   // Precargar la fuente de iconos (Ionicons): sin esto salen cuadros vacíos.
-  const [fuentesListas] = useFonts(Ionicons.font);
+  const [fuentesListas] = useFonts({
+    ...Ionicons.font,
+    Nunito_400Regular,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Caveat_700Bold,
+  });
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

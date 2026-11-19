@@ -105,11 +105,11 @@ export default function HistorialProducto() {
                   onPress={() => setElegida(p.tienda_id)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: activa }}
-                  className={`rounded-full border px-4 py-2 active:opacity-80 ${
-                    activa ? 'border-primary bg-primary' : 'border-border bg-surface'
+                  className={`rounded-full border-2 px-4 py-2 active:opacity-80 ${
+                    activa ? 'border-marca-menta bg-marca-menta' : 'border-border bg-surface'
                   }`}
                 >
-                  <Text className={`text-sm font-semibold ${activa ? 'text-white' : 'text-ink'}`}>
+                  <Text className={`text-sm font-semibold ${activa ? 'text-marca-bosque' : 'text-ink'}`}>
                     {p.tiendas?.nombre ?? 'Tienda'}
                   </Text>
                 </Pressable>

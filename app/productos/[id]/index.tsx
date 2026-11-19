@@ -90,11 +90,11 @@ export default function DetalleProducto() {
       <EncabezadoSecundario titulo={producto.nombre} />
       <ScrollView contentContainerClassName="gap-5 pb-10" showsVerticalScrollIndicator={false}>
         {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
-        <View className="gap-1 rounded-2xl border border-border bg-surface p-4">
+        <View className="gap-1 rounded-2xl border-2 border-border bg-surface p-4">
           <Text className="text-lg font-semibold text-ink">{producto.nombre}</Text>
-          <Text className="text-sm text-ink-muted">{detalle}</Text>
-          {grupo ? <Text className="mt-1 text-sm text-primary">Grupo: {grupo.nombre}</Text> : null}
-          {categoria ? <Text className="text-sm text-ink-muted">Categoría: {categoria}</Text> : null}
+          <Text className="font-normal text-sm text-ink-muted">{detalle}</Text>
+          {grupo ? <Text className="font-normal mt-1 text-sm text-primary">Grupo: {grupo.nombre}</Text> : null}
+          {categoria ? <Text className="font-normal text-sm text-ink-muted">Categoría: {categoria}</Text> : null}
         </View>
 
         <View className="gap-3">
@@ -103,17 +103,17 @@ export default function DetalleProducto() {
             <AvisoRecarga mensaje={errorPrecios} onReintentar={refrescarPrecios} />
           ) : null}
           {cargandoPrecios ? (
-            <Text className="text-sm text-ink-muted">Cargando precios...</Text>
+            <Text className="font-normal text-sm text-ink-muted">Cargando precios...</Text>
           ) : errorPrecios && precios.length === 0 ? (
             <View className="gap-2">
-              <Text className="text-sm text-error">{errorPrecios}</Text>
+              <Text className="font-normal text-sm text-error">{errorPrecios}</Text>
               <Button title="Reintentar" variant="secondary" onPress={refrescarPrecios} />
             </View>
           ) : precios.length === 0 ? (
-            <View className="items-center gap-2 rounded-2xl border border-border bg-surface p-5">
-              <Text className="text-3xl">🏷️</Text>
+            <View className="items-center gap-2 rounded-2xl border-2 border-border bg-surface p-5">
+              <Text className="font-normal text-3xl">🏷️</Text>
               <Text className="text-center text-base font-semibold text-ink">Aún no hay precios</Text>
-              <Text className="text-center text-sm text-ink-muted">
+              <Text className="font-normal text-center text-sm text-ink-muted">
                 Sé el primero en registrar el precio de este producto en una tienda.
               </Text>
             </View>
@@ -121,18 +121,18 @@ export default function DetalleProducto() {
             ordenados.map((p) => (
               <View
                 key={`${p.tienda_id}`}
-                className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-4"
+                className="flex-row items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4"
               >
                 <View className="flex-1 gap-0.5">
                   <Text className="text-base font-semibold text-ink" numberOfLines={1}>
                     {p.tiendas?.nombre ?? 'Tienda'}
                     {estaActiva(p) ? '' : ' (inactiva)'}
                   </Text>
-                  <Text className="text-xs text-ink-muted">
+                  <Text className="font-normal text-xs text-ink-muted">
                     {p.fecha ? `Actualizado el ${formatearFecha(p.fecha)}` : ''}
                   </Text>
                   {p.precio_unidad_base != null && p.unidad_base ? (
-                    <Text className="text-xs text-ink-muted">
+                    <Text className="font-normal text-xs text-ink-muted">
                       {formatearPrecioUnidad(p.precio_unidad_base, p.unidad_base)}
                     </Text>
                   ) : null}
@@ -166,12 +166,12 @@ export default function DetalleProducto() {
           />
 
           {confirmando ? (
-            <View className="gap-3 rounded-2xl border border-error bg-surface p-4">
+            <View className="gap-3 rounded-2xl border-2 border-error bg-surface p-4">
               <Text className="text-base font-semibold text-ink">¿Eliminar este producto?</Text>
-              <Text className="text-sm text-ink-muted">
+              <Text className="font-normal text-sm text-ink-muted">
                 También se borrarán sus precios registrados. Esto no se puede deshacer.
               </Text>
-              {errorEliminar ? <Text className="text-sm text-error">{errorEliminar}</Text> : null}
+              {errorEliminar ? <Text className="font-normal text-sm text-error">{errorEliminar}</Text> : null}
               <Button title="Sí, eliminar" loading={eliminando} onPress={eliminar} />
               <Button
                 title="Cancelar"

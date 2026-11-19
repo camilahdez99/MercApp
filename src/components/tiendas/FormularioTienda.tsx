@@ -27,10 +27,10 @@ function Interruptor({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-3">
+    <View className="flex-row items-center gap-3 rounded-2xl border-2 border-border bg-surface p-3">
       <View className="flex-1">
         <Text className="text-sm font-medium text-ink">{titulo}</Text>
-        <Text className="text-xs text-ink-muted">{descripcion}</Text>
+        <Text className="font-normal text-xs text-ink-muted">{descripcion}</Text>
       </View>
       <Switch
         value={valor}
@@ -99,8 +99,8 @@ export function FormularioTienda({ inicial, textoBoton, onGuardar }: Props) {
                 onPress={() => setTipo(t.valor)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: elegido }}
-                className={`flex-row items-center gap-1.5 rounded-full border px-3 py-2 active:opacity-80 ${
-                  elegido ? 'border-primary bg-primary-tint' : 'border-border bg-surface'
+                className={`flex-row items-center gap-1.5 rounded-full border-2 px-3 py-2 active:opacity-80 ${
+                  elegido ? 'border-marca-menta bg-primary-tint' : 'border-border bg-surface'
                 }`}
               >
                 <Ionicons name={t.icono} size={16} color={elegido ? colors.primaryDark : colors.inkMuted} />
@@ -135,7 +135,7 @@ export function FormularioTienda({ inicial, textoBoton, onGuardar }: Props) {
       />
 
       {errorGeneral ? (
-        <Text className="text-center text-sm text-error" accessibilityRole="alert">
+        <Text className="font-normal text-center text-sm text-error" accessibilityRole="alert">
           {errorGeneral}
         </Text>
       ) : null}

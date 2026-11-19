@@ -33,7 +33,7 @@ export function TarjetaTienda({ tienda, onPress }: { tienda: Tienda; onPress: ()
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Tienda ${tienda.nombre}`}
-      className={`flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-3 active:opacity-80 ${
+      className={`flex-row items-center gap-3 rounded-2xl border-2 border-border bg-surface p-3 active:opacity-80 ${
         tienda.activa ? '' : 'opacity-70'
       }`}
     >
@@ -42,7 +42,7 @@ export function TarjetaTienda({ tienda, onPress }: { tienda: Tienda; onPress: ()
         <Text className="text-base font-semibold text-ink" numberOfLines={1}>
           {tienda.nombre}
         </Text>
-        <Text className="text-xs text-ink-muted" numberOfLines={1}>
+        <Text className="font-normal text-xs text-ink-muted" numberOfLines={1}>
           {tienda.direccion ? `${etiquetaTipo(tienda.tipo)} · ${tienda.direccion}` : etiquetaTipo(tienda.tipo)}
         </Text>
         {tienda.favorita || !tienda.activa ? (

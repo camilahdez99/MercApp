@@ -1,3 +1,11 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Edge agrega su propio ojo a las contraseñas; la app ya trae el suyo. */
+input::-ms-reveal {
+  display: none;
+}
+input::-ms-clear {
+  display: none;
+}

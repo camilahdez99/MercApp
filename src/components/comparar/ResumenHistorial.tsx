@@ -8,7 +8,7 @@ import { formatearPrecio } from '@/lib/formato';
 function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <View className="w-1/2 gap-0.5 p-3">
-      <Text className="text-xs text-ink-muted">{etiqueta}</Text>
+      <Text className="font-normal text-xs text-ink-muted">{etiqueta}</Text>
       <Text className="text-base font-semibold text-ink">{valor}</Text>
     </View>
   );
@@ -28,7 +28,7 @@ export function ResumenHistorial({ resumen }: { resumen: Resumen }) {
     textoVariacion = 'Aún sin cambios';
   }
   return (
-    <View className="flex-row flex-wrap rounded-2xl border border-border bg-surface">
+    <View className="flex-row flex-wrap rounded-2xl border-2 border-border bg-surface">
       <Dato etiqueta="Precio actual" valor={precio(resumen.actual)} />
       <Dato etiqueta="Precio anterior" valor={precio(resumen.anterior)} />
       <Dato etiqueta="Más bajo" valor={precio(resumen.minimo)} />

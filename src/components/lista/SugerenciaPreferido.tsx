@@ -42,21 +42,21 @@ export function SugerenciaPreferido({ item, onUsar }: Props) {
   }
 
   return (
-    <View className="gap-2 rounded-xl border border-accent bg-surface p-3">
+    <View className="gap-2 rounded-xl border-2 border-accent bg-surface p-3">
       <Text className="text-sm font-semibold text-ink">
         {sustitucion.tipo === 'ahorro'
           ? 'Hay una equivalente más barata'
           : 'Tu producto preferido no está disponible ahora'}
       </Text>
-      <Text className="text-sm text-ink">{detalle || 'Otro producto del mismo grupo'}</Text>
-      <Text className="text-xs text-ink-muted">
+      <Text className="font-normal text-sm text-ink">{detalle || 'Otro producto del mismo grupo'}</Text>
+      <Text className="font-normal text-xs text-ink-muted">
         {otra.tiendas?.nombre ? `En ${otra.tiendas.nombre}` : ''}
         {otra.valor != null ? ` · ${formatearPrecio(otra.valor)} c/u` : ''}
         {` · ${sustitucion.unidades === 1 ? '1 paquete' : `${sustitucion.unidades} paquetes`} = ${formatearPrecio(sustitucion.costo)}`}
         {sustitucion.tipo === 'ahorro' ? ` · Ahorras ${formatearPrecio(sustitucion.ahorro)}` : ''}
       </Text>
       {sustitucion.tipo === 'no_disponible' ? (
-        <Text className="text-xs text-ink-muted">Esta es la opción más barata del grupo para tu cantidad.</Text>
+        <Text className="font-normal text-xs text-ink-muted">Esta es la opción más barata del grupo para tu cantidad.</Text>
       ) : null}
       <Button title="Usar este como preferido" variant="secondary" onPress={usar} loading={aplicando} />
     </View>

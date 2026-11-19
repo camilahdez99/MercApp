@@ -94,11 +94,11 @@ export default function DetalleTienda() {
       <EncabezadoSecundario titulo={tienda.nombre} />
       <ScrollView contentContainerClassName="gap-5 pb-8" showsVerticalScrollIndicator={false}>
         {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
-        <View className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-4">
+        <View className="flex-row items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4">
           <Iniciales nombre={tienda.nombre} activa={tienda.activa} />
           <View className="flex-1 gap-1">
-            <Text className="text-xs text-ink-muted">{etiquetaTipo(tienda.tipo)}</Text>
-            <Text className="text-sm text-ink">{tienda.direccion ?? 'Sin dirección'}</Text>
+            <Text className="font-normal text-xs text-ink-muted">{etiquetaTipo(tienda.tipo)}</Text>
+            <Text className="font-normal text-sm text-ink">{tienda.direccion ?? 'Sin dirección'}</Text>
             {tienda.favorita || !tienda.activa ? (
               <View className="mt-0.5 flex-row gap-1.5">
                 {tienda.favorita ? <Chip texto="Favorita" tono="verde" /> : null}
@@ -108,7 +108,7 @@ export default function DetalleTienda() {
           </View>
         </View>
 
-        <View className="rounded-2xl border border-border bg-surface px-4 py-2">
+        <View className="rounded-2xl border-2 border-border bg-surface px-4 py-2">
           <Fila
             titulo="Tienda favorita"
             valor={tienda.favorita}
@@ -122,7 +122,7 @@ export default function DetalleTienda() {
             onChange={(v) => cambiar({ activa: v }, v ? 'Tienda activada.' : 'Tienda desactivada.')}
           />
           {!tienda.activa ? (
-            <Text className="pb-2 text-xs text-ink-muted">
+            <Text className="font-normal pb-2 text-xs text-ink-muted">
               Mientras esté desactivada no entra en comparaciones ni en listas.
             </Text>
           ) : null}

@@ -84,13 +84,13 @@ export default function SelectorHogar() {
             return (
               <View
                 key={h.id}
-                className={`flex-row items-center justify-between rounded-2xl border p-4 ${
-                  activo ? 'border-primary bg-primary-tint' : 'border-border bg-surface'
+                className={`flex-row items-center justify-between rounded-2xl border-2 p-4 ${
+                  activo ? 'border-marca-menta bg-primary-tint' : 'border-border bg-surface'
                 }`}
               >
                 <Pressable className="flex-1 active:opacity-70" onPress={() => seleccionar(h.id)}>
                   <Text className="text-base font-semibold text-ink">{h.nombre}</Text>
-                  <Text className="text-xs text-ink-muted">
+                  <Text className="font-normal text-xs text-ink-muted">
                     {h.rol === 'admin' ? 'Administrador' : 'Miembro'}
                     {activo ? ' · activo' : ''}
                   </Text>

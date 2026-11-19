@@ -23,11 +23,11 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          height: 58 + bottom,
+          height: 62 + bottom,
           paddingBottom: bottom,
           paddingTop: 8,
         },
-        tabBarLabelStyle: { fontSize: 11, marginTop: 2 },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 15, marginTop: 2, fontFamily: 'Nunito_700Bold' },
       }}
     >
       <Tabs.Screen
@@ -54,10 +54,10 @@ export default function TabsLayout() {
           title: '',
           tabBarIcon: () => (
             <View
-              className="h-14 w-14 items-center justify-center rounded-full bg-primary"
-              style={{ marginBottom: 16, shadowColor: colors.primaryDark, shadowOpacity: 0.3, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 5 }}
+              className="h-14 w-14 items-center justify-center rounded-full bg-marca-menta"
+              style={{ marginBottom: 16, boxShadow: `0 4px 0 ${colors.marca.sombraBoton}` }}
             >
-              <Ionicons name="camera" color="#fff" size={28} />
+              <Ionicons name="camera" color={colors.marca.bosque} size={28} />
             </View>
           ),
           tabBarButton: (props) => (

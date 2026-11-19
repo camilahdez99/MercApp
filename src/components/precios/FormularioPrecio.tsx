@@ -96,7 +96,7 @@ export function FormularioPrecio({ tiendas, tiendaInicialId, productoInicial, on
           keyboardType="number-pad"
           error={errores.fecha}
         />
-        {errorGeneral ? <Text className="text-sm text-error">{errorGeneral}</Text> : null}
+        {errorGeneral ? <Text className="font-normal text-sm text-error">{errorGeneral}</Text> : null}
         <Button title="Guardar precio" loading={guardando} onPress={guardar} />
       </ScrollView>
     </KeyboardAvoidingView>

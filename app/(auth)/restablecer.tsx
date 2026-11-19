@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
-import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
+import { Button, Field } from '@/components/ui';
 import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
@@ -90,22 +91,12 @@ export default function Restablecer() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background"
+    <PantallaMerqui
+      burbuja="¡Ya casi!"
+      titulo="Crea tu nueva contraseña"
+      subtitulo={`Te enviamos un código de ${DIGITOS_CODIGO} dígitos${correo ? ` a ${correo}` : ''}. Escríbelo y elige tu contraseña nueva.`}
     >
-      <ScrollView
-        contentContainerClassName="flex-grow justify-center px-6 py-6"
-        keyboardShouldPersistTaps="handled"
-      >
-        <View className="mb-6 gap-1">
-          <Titulo>Crea tu nueva contraseña</Titulo>
-          <Subtitulo>
-            Te enviamos un código de {DIGITOS_CODIGO} dígitos{correo ? ` a ${correo}` : ''}. Escríbelo y elige tu
-            contraseña nueva.
-          </Subtitulo>
-        </View>
-
+      <View className="flex-1 px-6 pt-7">
         <View className="gap-4">
           <Field
             label="Código"
@@ -148,7 +139,7 @@ export default function Restablecer() {
             Volver a entrar
           </Text>
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </View>
+    </PantallaMerqui>
   );
 }

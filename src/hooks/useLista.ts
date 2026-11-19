@@ -112,6 +112,16 @@ export function actualizarItem(
   );
 }
 
+/**
+ * Empieza de cero: cierra la lista activa sin borrarla y el próximo ítem crea una nueva.
+ * Cierra todas las activas del hogar porque nada impide que haya más de una, y si quedara otra aparecería.
+ */
+export function cerrarListaActiva(hogarId: string): Promise<Resultado<{ id: string }[]>> {
+  return aResultado(
+    supabase.from('listas').update({ estado: 'cerrada' }).eq('hogar_id', hogarId).eq('estado', 'activa').select('id')
+  );
+}
+
 export function eliminarItem(id: string): Promise<Resultado<{ id: string }>> {
   return aResultado(supabase.from('lista_items').delete().eq('id', id).select('id').single());
 }

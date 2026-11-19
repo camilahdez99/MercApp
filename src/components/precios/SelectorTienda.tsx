@@ -20,7 +20,7 @@ export function SelectorTienda({ tiendas, valorId, onChange, error }: Props) {
           <Opcion key={t.id} texto={t.nombre} activa={t.id === valorId} onPress={() => onChange(t.id)} />
         ))}
       </View>
-      {error ? <Text className="text-xs text-error">{error}</Text> : null}
+      {error ? <Text className="font-normal text-xs text-error">{error}</Text> : null}
     </View>
   );
 }

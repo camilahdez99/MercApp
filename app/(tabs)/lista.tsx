@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
@@ -9,7 +9,15 @@ import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } f
 import { formatearPrecio } from '@/lib/formato';
 import { esUnidad } from '@/components/productos/unidades';
 import { useGrupos } from '@/hooks/useGrupos';
-import { actualizarItem, agregarItem, eliminarItem, useLista, type DatosItemLista, type ItemLista } from '@/hooks/useLista';
+import {
+  actualizarItem,
+  agregarItem,
+  cerrarListaActiva,
+  eliminarItem,
+  useLista,
+  type DatosItemLista,
+  type ItemLista,
+} from '@/hooks/useLista';
 import { ERROR_GENERAL, type Resultado } from '@/lib/errores';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
@@ -54,6 +62,9 @@ export default function MiLista() {
   const [agregando, setAgregando] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [quitandoId, setQuitandoId] = useState<string | null>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [confirmandoNueva, setConfirmandoNueva] = useState(false);
+  const [empezandoNueva, setEmpezandoNueva] = useState(false);
 
   async function agregar(datos: DatosItemLista): Promise<Resultado<unknown>> {
     if (!hogarActivo?.id) return { ok: false, error: ERROR_GENERAL };
@@ -89,6 +100,22 @@ export default function MiLista() {
       return;
     }
     toast.success('Quitado de tu lista');
+    await refrescar();
+  }
+
+  async function empezarListaNueva() {
+    if (!hogarActivo?.id) return;
+    setEmpezandoNueva(true);
+    const r = await cerrarListaActiva(hogarActivo.id);
+    setEmpezandoNueva(false);
+    if (!r.ok) {
+      toast.error(r.error);
+      return;
+    }
+    setConfirmandoNueva(false);
+    setAgregando(false);
+    setEditandoId(null);
+    toast.success('¡Listo! Ya tienes una lista nueva.');
     await refrescar();
   }
 
@@ -181,6 +208,11 @@ export default function MiLista() {
         </EstadoVacio>
       ) : (
         <ScrollView
+          ref={scrollRef}
+          // La confirmación de lista nueva sale al final: se baja para que se vea.
+          onContentSizeChange={() => {
+            if (confirmandoNueva) scrollRef.current?.scrollToEnd({ animated: true });
+          }}
           className="flex-1"
           contentContainerStyle={{ gap: 12, paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
@@ -190,7 +222,7 @@ export default function MiLista() {
 
           {hayAsignados ? (
             <View className="gap-0.5 rounded-2xl bg-primary-tint p-4">
-              <Text className="text-sm text-primary-dark">Total estimado de tu compra</Text>
+              <Text className="font-normal text-sm text-primary-dark">Total estimado de tu compra</Text>
               <Text className="text-[24px] font-bold text-primary-dark">{formatearPrecio(totalEstimado)}</Text>
             </View>
           ) : null}
@@ -234,6 +266,24 @@ export default function MiLista() {
             <View className="mt-2">
               <Button title="Optimizar mi lista" onPress={() => router.push('/optimizar')} />
             </View>
+          ) : null}
+
+          {!sinItems && confirmandoNueva ? (
+            <View className="gap-2 rounded-2xl border-2 border-border bg-surface p-4">
+              <Text className="text-base font-bold text-primary-dark">¿Empezar una lista nueva?</Text>
+              <Text className="font-normal text-sm text-ink-muted">
+                Tu lista actual se cierra y quedas con una vacía. Tus tiendas, productos y precios no cambian.
+              </Text>
+              <Button title="Sí, empezar de nuevo" onPress={empezarListaNueva} loading={empezandoNueva} />
+              <Button
+                title="Cancelar"
+                variant="ghost"
+                disabled={empezandoNueva}
+                onPress={() => setConfirmandoNueva(false)}
+              />
+            </View>
+          ) : !sinItems ? (
+            <Button title="Empezar una lista nueva" variant="ghost" onPress={() => setConfirmandoNueva(true)} />
           ) : null}
         </ScrollView>
       )}

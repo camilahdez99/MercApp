@@ -19,14 +19,14 @@ export function EliminarTienda({ activa, ocupado, onEliminar, onDesactivar }: Pr
   }
 
   return (
-    <View className="gap-3 rounded-2xl border border-error bg-surface p-4">
+    <View className="gap-3 rounded-2xl border-2 border-error bg-surface p-4">
       <Text className="text-base font-semibold text-ink">¿Eliminar esta tienda?</Text>
-      <Text className="text-sm text-ink-muted">
+      <Text className="font-normal text-sm text-ink-muted">
         Se borrarán también todos sus precios y promociones. Esto no se puede deshacer.
       </Text>
       {activa ? (
         <>
-          <Text className="text-sm text-ink-muted">
+          <Text className="font-normal text-sm text-ink-muted">
             Si solo quieres dejar de verla en las comparaciones, puedes desactivarla y conservar sus datos.
           </Text>
           <Button title="Mejor desactivarla" variant="secondary" onPress={onDesactivar} disabled={ocupado} />

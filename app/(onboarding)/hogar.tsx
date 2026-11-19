@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
+import { Button, Field } from '@/components/ui';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
@@ -58,18 +59,12 @@ export default function Onboarding() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background"
+    <PantallaMerqui
+      burbuja="Armemos tu hogar"
+      titulo={`Hola${perfil?.nombre ? `, ${perfil.nombre}` : ''} 👋`}
+      subtitulo="Un hogar reúne tus tiendas, precios y listas. Crea el tuyo o únete al de tu familia."
     >
-      <View className="flex-1 justify-center px-6">
-        <View className="mb-8 gap-1">
-          <Titulo>Hola{perfil?.nombre ? `, ${perfil.nombre}` : ''} 👋</Titulo>
-          <Subtitulo>
-            Un hogar reúne tus tiendas, precios y listas. Crea el tuyo o únete al de tu familia.
-          </Subtitulo>
-        </View>
-
+      <View className="flex-1 px-6 pt-7">
         {modo === 'elegir' && (
           <View className="gap-3">
             <Button title="Crear un hogar nuevo" onPress={() => { setModo('crear'); setValor(''); setError(null); }} />
@@ -117,7 +112,7 @@ export default function Onboarding() {
           <Text className="text-sm font-medium text-ink-muted">Cerrar sesión</Text>
         </Pressable>
       </View>
-    </KeyboardAvoidingView>
+    </PantallaMerqui>
   );
 }
 

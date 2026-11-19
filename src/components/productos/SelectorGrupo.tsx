@@ -56,14 +56,14 @@ export function SelectorGrupo({ valorId, onChange, error }: Props) {
   return (
     <View className="gap-2">
       <Text className="text-sm font-medium text-ink">Grupo de equivalencia</Text>
-      <Text className="text-xs text-ink-muted">
+      <Text className="font-normal text-xs text-ink-muted">
         Reúne productos intercambiables, como "Arroz blanco", para comparar sus precios.
       </Text>
 
-      {cargando ? <Text className="text-sm text-ink-muted">Cargando tus grupos...</Text> : null}
+      {cargando ? <Text className="font-normal text-sm text-ink-muted">Cargando tus grupos...</Text> : null}
       {errorGrupos && grupos.length === 0 ? (
         <View className="gap-2">
-          <Text className="text-sm text-error">{errorGrupos}</Text>
+          <Text className="font-normal text-sm text-error">{errorGrupos}</Text>
           <Button title="Reintentar" variant="secondary" onPress={refrescar} />
         </View>
       ) : null}
@@ -76,12 +76,12 @@ export function SelectorGrupo({ valorId, onChange, error }: Props) {
         </View>
       ) : null}
       {!cargando && !errorGrupos && grupos.length === 0 ? (
-        <Text className="text-sm text-ink-muted">Aún no tienes grupos. Crea el primero aquí abajo.</Text>
+        <Text className="font-normal text-sm text-ink-muted">Aún no tienes grupos. Crea el primero aquí abajo.</Text>
       ) : null}
-      {error ? <Text className="text-xs text-error">{error}</Text> : null}
+      {error ? <Text className="font-normal text-xs text-error">{error}</Text> : null}
 
       {creando ? (
-        <View className="mt-2 gap-3 rounded-2xl border border-border bg-surface p-4">
+        <View className="mt-2 gap-3 rounded-2xl border-2 border-border bg-surface p-4">
           <Text className="text-base font-semibold text-ink">Nuevo grupo</Text>
           <Field label="Nombre del grupo" value={nombre} onChangeText={setNombre} placeholder="Ej. Arroz blanco" />
           <View className="gap-1.5">
@@ -96,7 +96,7 @@ export function SelectorGrupo({ valorId, onChange, error }: Props) {
             <Text className="text-sm font-medium text-ink">Categoría (opcional)</Text>
             {errorCategorias && categorias.length === 0 ? (
               <View className="gap-2">
-                <Text className="text-sm text-error">{errorCategorias}</Text>
+                <Text className="font-normal text-sm text-error">{errorCategorias}</Text>
                 <Button title="Reintentar" variant="secondary" onPress={refrescarCategorias} />
               </View>
             ) : (
@@ -112,7 +112,7 @@ export function SelectorGrupo({ valorId, onChange, error }: Props) {
               </View>
             )}
           </View>
-          {errorCrear ? <Text className="text-sm text-error">{errorCrear}</Text> : null}
+          {errorCrear ? <Text className="font-normal text-sm text-error">{errorCrear}</Text> : null}
           <Button title="Crear grupo" loading={guardando} onPress={crear} />
           <Button
             title="Cancelar"

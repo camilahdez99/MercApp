@@ -1,7 +1,7 @@
 // Avisos (toasts) en la app: éxito, error o info. Funciona en web y nativo.
 // Uso: const toast = useToast(); toast.success('¡Bienvenido!').
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -69,7 +69,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           pointerEvents="box-none"
           style={{
             position: 'absolute',
-            top: insets.top + 8,
+            // En web la app va dentro del marco de celular: el aviso baja para librar la muesca.
+            top: insets.top + (Platform.OS === 'web' ? 34 : 8),
             left: 0,
             right: 0,
             alignItems: 'center',
@@ -99,7 +100,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             }}
           >
             <Ionicons name={ESTILOS[aviso.tipo].icono} size={20} color="#fff" />
-            <Text style={{ color: '#fff', fontSize: 14, fontWeight: '600', flex: 1 }}>
+            <Text className="font-bold" style={{ color: '#fff', fontSize: 14, flex: 1 }}>
               {aviso.mensaje}
             </Text>
           </Pressable>

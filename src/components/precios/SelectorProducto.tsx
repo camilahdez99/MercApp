@@ -39,12 +39,12 @@ export function SelectorProducto({ valor, onChange, error }: Props) {
     return (
       <View className="gap-2">
         <Text className="text-sm font-medium text-ink">Producto</Text>
-        <View className="flex-row items-center gap-3 rounded-2xl border border-primary bg-primary-tint p-4">
+        <View className="flex-row items-center gap-3 rounded-2xl border-2 border-marca-menta bg-primary-tint p-4">
           <View className="flex-1 gap-0.5">
             <Text className="text-base font-semibold text-primary-dark" numberOfLines={1}>
               {valor.nombre}
             </Text>
-            <Text className="text-sm text-ink-muted" numberOfLines={1}>
+            <Text className="font-normal text-sm text-ink-muted" numberOfLines={1}>
               {detalle(valor)}
             </Text>
           </View>
@@ -73,8 +73,8 @@ export function SelectorProducto({ valor, onChange, error }: Props) {
         error={error}
       />
       {sinCatalogo ? (
-        <View className="gap-2 rounded-2xl border border-border bg-surface p-4">
-          <Text className="text-sm text-ink-muted">
+        <View className="gap-2 rounded-2xl border-2 border-border bg-surface p-4">
+          <Text className="font-normal text-sm text-ink-muted">
             Aún no tienes productos. Agrega el primero para ponerle precio.
           </Text>
           <Button title="Agregar un producto" variant="secondary" onPress={() => router.push('/productos/nuevo')} />
@@ -82,26 +82,26 @@ export function SelectorProducto({ valor, onChange, error }: Props) {
       ) : null}
       {errorLista && productos.length === 0 ? (
         <View className="gap-2">
-          <Text className="text-sm text-error">{errorLista}</Text>
+          <Text className="font-normal text-sm text-error">{errorLista}</Text>
           <Button title="Reintentar" variant="secondary" onPress={refrescar} />
         </View>
       ) : null}
-      {cargando ? <Text className="text-sm text-ink-muted">Buscando...</Text> : null}
+      {cargando ? <Text className="font-normal text-sm text-ink-muted">Buscando...</Text> : null}
       {!cargando && !errorLista && busqueda.trim() !== '' && productos.length === 0 ? (
-        <Text className="text-sm text-ink-muted">No encontramos productos con ese nombre.</Text>
+        <Text className="font-normal text-sm text-ink-muted">No encontramos productos con ese nombre.</Text>
       ) : null}
       {productos.slice(0, MAX_RESULTADOS).map((p) => (
         <Pressable
           key={p.id}
           onPress={() => onChange(p)}
           accessibilityRole="button"
-          className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-3 active:opacity-80"
+          className="flex-row items-center gap-3 rounded-2xl border-2 border-border bg-surface p-3 active:opacity-80"
         >
           <View className="flex-1 gap-0.5">
             <Text className="text-base font-semibold text-ink" numberOfLines={1}>
               {p.nombre}
             </Text>
-            <Text className="text-sm text-ink-muted" numberOfLines={1}>
+            <Text className="font-normal text-sm text-ink-muted" numberOfLines={1}>
               {detalle(p)}
             </Text>
           </View>
@@ -109,7 +109,7 @@ export function SelectorProducto({ valor, onChange, error }: Props) {
         </Pressable>
       ))}
       {productos.length > MAX_RESULTADOS ? (
-        <Text className="text-xs text-ink-muted">Hay más resultados. Escribe más letras para afinar la búsqueda.</Text>
+        <Text className="font-normal text-xs text-ink-muted">Hay más resultados. Escribe más letras para afinar la búsqueda.</Text>
       ) : null}
     </View>
   );
