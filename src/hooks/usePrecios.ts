@@ -2,7 +2,7 @@ import { useConsulta } from '@/hooks/useConsulta';
 import { aResultado, type Resultado } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
-import type { Tables } from '@/types/database.types';
+import type { Json, Tables } from '@/types/database.types';
 
 /** Precio vigente de un producto en cada tienda, con la tienda embebida. */
 export function usePreciosProducto(productoId: string | undefined) {
@@ -50,6 +50,41 @@ export function registrarPrecioManual({
         tienda_id: tiendaId,
         valor,
         origen: 'manual',
+        ...(fecha ? { fecha } : {}),
+      })
+      .select()
+      .single()
+  );
+}
+
+type PrecioFoto = PrecioManual & {
+  fotoPath: string;
+  /** Lectura cruda de la IA + modelo; null si la IA falló y se capturó a mano. */
+  lecturaIa: Json | null;
+  confianzaIa: Json | null;
+};
+
+/** Precio registrado desde una foto (origen 'foto' exige foto_path). */
+export function registrarPrecioFoto({
+  productoId,
+  tiendaId,
+  valor,
+  fecha,
+  fotoPath,
+  lecturaIa,
+  confianzaIa,
+}: PrecioFoto): Promise<Resultado<Tables<'precios'>>> {
+  return aResultado(
+    supabase
+      .from('precios')
+      .insert({
+        producto_id: productoId,
+        tienda_id: tiendaId,
+        valor,
+        origen: 'foto',
+        foto_path: fotoPath,
+        lectura_ia: lecturaIa,
+        confianza_ia: confianzaIa,
         ...(fecha ? { fecha } : {}),
       })
       .select()
