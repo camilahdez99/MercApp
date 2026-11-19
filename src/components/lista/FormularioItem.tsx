@@ -95,12 +95,12 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
   }
 
   return (
-    <View className="gap-4 rounded-2xl border border-border bg-surface p-4">
+    <View className="gap-4 rounded-2xl border-2 border-border bg-surface p-4">
       <Text className="text-base font-semibold text-ink">{inicial ? 'Editar necesidad' : 'Agregar a tu lista'}</Text>
 
       <SelectorGrupo valorId={grupo?.id ?? null} onChange={elegirGrupo} error={errorGrupo} />
       {repetido ? (
-        <Text className="text-xs text-accent">
+        <Text className="font-normal text-xs text-accent">
           Ya tienes "{grupo?.nombre}" en tu lista. Puedes agregarlo otra vez, o editar el que ya está.
         </Text>
       ) : null}
@@ -117,7 +117,7 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
           keyboardType="decimal-pad"
           error={errorCantidad}
         />
-        <Text className="text-xs text-ink-muted">Si la dejas vacía, contamos 1 empaque.</Text>
+        <Text className="font-normal text-xs text-ink-muted">Si la dejas vacía, contamos 1 empaque.</Text>
       </View>
 
       <View className="gap-1.5">
@@ -130,23 +130,23 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
             ))}
           </View>
         ) : (
-          <Text className="text-sm text-ink-muted">Primero elige qué necesitas.</Text>
+          <Text className="font-normal text-sm text-ink-muted">Primero elige qué necesitas.</Text>
         )}
       </View>
 
       <View className="gap-1.5">
         <Text className="text-sm font-medium text-ink">Producto preferido (opcional)</Text>
         {!grupo ? (
-          <Text className="text-sm text-ink-muted">Primero elige qué necesitas.</Text>
+          <Text className="font-normal text-sm text-ink-muted">Primero elige qué necesitas.</Text>
         ) : cargandoProductos ? (
-          <Text className="text-sm text-ink-muted">Cargando productos...</Text>
+          <Text className="font-normal text-sm text-ink-muted">Cargando productos...</Text>
         ) : errorProductos && productos.length === 0 ? (
           <View className="gap-2">
-            <Text className="text-sm text-error">{errorProductos}</Text>
+            <Text className="font-normal text-sm text-error">{errorProductos}</Text>
             <Button title="Reintentar" variant="secondary" onPress={refrescarProductos} />
           </View>
         ) : productos.length === 0 ? (
-          <Text className="text-sm text-ink-muted">Este grupo aún no tiene productos. Así elegimos el mejor por ti.</Text>
+          <Text className="font-normal text-sm text-ink-muted">Este grupo aún no tiene productos. Así elegimos el mejor por ti.</Text>
         ) : (
           <View className="flex-row flex-wrap gap-2">
             <Opcion texto="Cualquiera" activa={productoId === null} onPress={() => setProductoId(null)} />
@@ -162,7 +162,7 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
         )}
       </View>
 
-      {errorGeneral ? <Text className="text-sm text-error">{errorGeneral}</Text> : null}
+      {errorGeneral ? <Text className="font-normal text-sm text-error">{errorGeneral}</Text> : null}
       <Button title={textoBoton} loading={guardando} onPress={guardar} />
       <Button title="Cancelar" variant="ghost" disabled={guardando} onPress={onCancelar} />
     </View>

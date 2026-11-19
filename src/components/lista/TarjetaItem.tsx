@@ -38,11 +38,11 @@ export function TarjetaItem({ item, ocupado, onEditar, onEliminar, onUsarSustitu
   const unidades = item.unidades_a_comprar;
 
   return (
-    <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
+    <View className="gap-3 rounded-2xl border-2 border-border bg-surface p-4">
       <View className="gap-0.5">
         <Text className="text-base font-semibold text-ink">{item.grupos_equivalencia?.nombre ?? 'Grupo sin nombre'}</Text>
-        <Text className="text-sm text-ink-muted">{textoCantidad(item)}</Text>
-        {preferido ? <Text className="text-xs text-primary">Preferido: {preferido}</Text> : null}
+        <Text className="font-normal text-sm text-ink-muted">{textoCantidad(item)}</Text>
+        {preferido ? <Text className="font-normal text-xs text-primary">Preferido: {preferido}</Text> : null}
       </View>
 
       {asignado ? (
@@ -50,7 +50,7 @@ export function TarjetaItem({ item, ocupado, onEditar, onEliminar, onUsarSustitu
           <View className="flex-1 gap-0.5">
             <Text className="text-sm font-semibold text-primary-dark">Comprar: {asignado}</Text>
             {unidades !== null ? (
-              <Text className="text-xs text-primary-dark">{unidades === 1 ? '1 paquete' : `${unidades} paquetes`}</Text>
+              <Text className="font-normal text-xs text-primary-dark">{unidades === 1 ? '1 paquete' : `${unidades} paquetes`}</Text>
             ) : null}
           </View>
           {item.precio_estimado !== null ? (
@@ -65,7 +65,7 @@ export function TarjetaItem({ item, ocupado, onEditar, onEliminar, onUsarSustitu
 
       {confirmando ? (
         <View className="gap-2">
-          <Text className="text-sm text-ink">¿Quitar esto de tu lista?</Text>
+          <Text className="font-normal text-sm text-ink">¿Quitar esto de tu lista?</Text>
           <Button title="Sí, quitar" onPress={onEliminar} loading={ocupado} />
           <Button title="Cancelar" variant="ghost" disabled={ocupado} onPress={() => setConfirmando(false)} />
         </View>

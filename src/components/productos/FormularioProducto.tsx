@@ -108,7 +108,7 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
 
         <SelectorGrupo valorId={grupoId} onChange={elegirGrupo} error={errores.grupo} />
         {nombreCategoria ? (
-          <Text className="-mt-3 text-sm text-ink-muted">Categoría: {nombreCategoria}</Text>
+          <Text className="font-normal -mt-3 text-sm text-ink-muted">Categoría: {nombreCategoria}</Text>
         ) : null}
 
         <View className="gap-3">
@@ -129,15 +129,15 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
                 ))}
               </View>
             ) : (
-              <Text className="text-sm text-ink-muted">
+              <Text className="font-normal text-sm text-ink-muted">
                 Elige primero un grupo y te mostramos las unidades que sirven.
               </Text>
             )}
-            {errores.unidad ? <Text className="text-xs text-error">{errores.unidad}</Text> : null}
+            {errores.unidad ? <Text className="font-normal text-xs text-error">{errores.unidad}</Text> : null}
           </View>
         </View>
 
-        {errorGeneral ? <Text className="text-sm text-error">{errorGeneral}</Text> : null}
+        {errorGeneral ? <Text className="font-normal text-sm text-error">{errorGeneral}</Text> : null}
         <Button title={textoBoton} loading={guardando} onPress={guardar} />
       </ScrollView>
     </KeyboardAvoidingView>

@@ -60,7 +60,7 @@ export function ComparacionGrupo({ grupoId, titulo, onVolver, onElegirProducto }
   } else {
     contenido = (
       <View className="gap-3">
-        <Text className="text-sm text-ink-muted">
+        <Text className="font-normal text-sm text-ink-muted">
           Ordenado por precio por unidad, así se comparan presentaciones distintas.
         </Text>
         {ordenadas.map((o, i) => {

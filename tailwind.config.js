@@ -1,33 +1,37 @@
 /** @type {import('tailwindcss').Config} */
-// Tokens de color del Design Brief (docs/DESIGN_BRIEF.md §2).
+const plugin = require('tailwindcss/plugin');
+
+// Tokens de color del rediseño con Merqui.
 module.exports = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   // En web NativeWind exige modo oscuro por clase (no 'media').
   darkMode: 'class',
+  // En React Native cada peso es una familia distinta: las clases font-* de peso se
+  // redefinen abajo para que usen la familia de Nunito (cargadas en app/_layout.tsx).
+  corePlugins: { fontWeight: false },
   theme: {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#1E8E4F', // acciones principales, ahorro, éxito
-          dark: '#0F5C30', // títulos de marca, texto sobre fondo claro
-          tint: '#E6F4EC', // fondos suaves, tarjetas destacadas
+          DEFAULT: '#2E7D5B', // texto de acción, enlaces, ahorro
+          dark: '#1F3A2E', // títulos
+          tint: '#D6EFE2', // fondos suaves, tarjetas destacadas
         },
         accent: '#E8872E', // promociones, alertas
         ink: {
-          DEFAULT: '#1A1A1A', // texto principal
-          muted: '#6B7280', // texto secundario, metadatos
+          DEFAULT: '#2F3E46', // texto principal
+          muted: '#5C676C', // texto secundario, metadatos
         },
         surface: '#FFFFFF',
-        background: '#F7F8F7',
-        border: '#E5E7EB',
+        background: '#FFF8F0',
+        border: '#E6E1DA',
         error: '#D64545',
-        // Rediseño con Merqui: se usa por pantalla a medida que se migra cada una.
         marca: {
           crema: '#FFF8F0', // fondo de pantalla
           hero: '#D6EFE2', // fondo del encabezado
-          menta: '#7BC8A4', // botón principal, foco
-          bosque: '#1F3A2E', // títulos y texto del botón
+          menta: '#7BC8A4', // botón principal, foco, selección
+          bosque: '#1F3A2E', // títulos y texto sobre menta
           musgo: '#2F4A3D', // subtítulo del encabezado
           pizarra: '#2F3E46', // texto principal
           gris: '#4A565C', // texto secundario
@@ -36,7 +40,6 @@ module.exports = {
         },
       },
       fontFamily: {
-        // En React Native cada peso es una familia distinta (cargadas en app/_layout.tsx).
         nunito: ['Nunito_400Regular'],
         'nunito-semibold': ['Nunito_600SemiBold'],
         'nunito-bold': ['Nunito_700Bold'],
@@ -45,5 +48,15 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addUtilities }) => {
+      addUtilities({
+        '.font-normal': { fontFamily: 'Nunito_400Regular' },
+        '.font-medium': { fontFamily: 'Nunito_600SemiBold' },
+        '.font-semibold': { fontFamily: 'Nunito_600SemiBold' },
+        '.font-bold': { fontFamily: 'Nunito_700Bold' },
+        '.font-extrabold': { fontFamily: 'Nunito_800ExtraBold' },
+      });
+    }),
+  ],
 };

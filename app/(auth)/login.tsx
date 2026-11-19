@@ -14,7 +14,7 @@ import { Link, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotonMarca, CampoMarca } from '@/components/marca/controles';
-import { Merqui } from '@/components/marca/Merqui';
+import { BurbujaMerqui, Merqui } from '@/components/marca/Merqui';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
@@ -96,23 +96,7 @@ export default function Login() {
           className="items-center gap-1.5 rounded-b-[44px] bg-marca-hero px-6 pb-7"
           style={{ paddingTop: Math.max(48, insets.top + 16) }}
         >
-          <View
-            className="rounded-[18px] bg-surface px-3.5 py-2"
-            style={{ boxShadow: '0 4px 12px rgba(47,62,70,0.08)' }}
-          >
-            <Text className="font-nunito-bold text-sm text-marca-pizarra">{burbuja}</Text>
-          </View>
-          <View
-            className="-mt-1.5"
-            style={{
-              borderLeftWidth: 8,
-              borderRightWidth: 8,
-              borderTopWidth: 8,
-              borderLeftColor: 'transparent',
-              borderRightColor: 'transparent',
-              borderTopColor: colors.surface,
-            }}
-          />
+          <BurbujaMerqui texto={burbuja} />
 
           <Merqui ojosTapados={ojosTapados} />
 

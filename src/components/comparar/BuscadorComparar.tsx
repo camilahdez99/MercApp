@@ -16,7 +16,7 @@ function Fila({ titulo, detalle, icono, onPress }: { titulo: string; detalle?: s
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className="flex-row items-center gap-3 rounded-2xl border border-border bg-surface p-4 active:opacity-80"
+      className="flex-row items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4 active:opacity-80"
     >
       <Ionicons name={icono} size={22} color={colors.primary} />
       <View className="flex-1 gap-0.5">
@@ -24,7 +24,7 @@ function Fila({ titulo, detalle, icono, onPress }: { titulo: string; detalle?: s
           {titulo}
         </Text>
         {detalle ? (
-          <Text className="text-sm text-ink-muted" numberOfLines={1}>
+          <Text className="font-normal text-sm text-ink-muted" numberOfLines={1}>
             {detalle}
           </Text>
         ) : null}
@@ -104,7 +104,7 @@ export function BuscadorComparar({ onElegir }: { onElegir: (s: Seleccion) => voi
           placeholderTextColor={colors.inkMuted}
           returnKeyType="search"
           autoCorrect={false}
-          className="h-12 rounded-2xl border border-border bg-surface px-4 text-base text-ink"
+          className="font-normal h-12 rounded-2xl border-2 border-border bg-surface px-4 text-base text-ink"
         />
         <Button title="Ver mis productos" variant="secondary" onPress={() => router.push('/productos')} />
       </View>

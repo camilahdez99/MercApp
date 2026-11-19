@@ -22,7 +22,16 @@ import { colors } from '@/theme/colors';
 
 // Lleva al usuario al grupo de pantallas correcto según sesión y hogar.
 function Gate() {
-  const { cargando, session, hogares, errorCarga, datosListos, refrescar, cerrarSesion } = useAuth();
+  const {
+    cargando,
+    session,
+    hogares,
+    errorCarga,
+    datosListos,
+    tutorialPendiente,
+    refrescar,
+    cerrarSesion,
+  } = useAuth();
   const segments = useSegments();
   const router = useRouter();
 
@@ -43,11 +52,18 @@ function Gate() {
       if (!enAuth) router.replace('/(auth)/login');
     } else if (hogares.length === 0) {
       if (!enOnboarding) router.replace('/(onboarding)/hogar');
-    } else if (enAuth || enOnboarding || (segments as string[]).length === 0) {
+    } else if (tutorialPendiente) {
+      if ((grupo as string) !== 'tutorial') router.replace('/tutorial');
+    } else if (
+      enAuth ||
+      enOnboarding ||
+      (grupo as string) === 'tutorial' ||
+      (segments as string[]).length === 0
+    ) {
       // segments vacío = ruta raíz "/" (app/index.tsx), que solo es un spinner de arranque.
       router.replace('/(tabs)');
     }
-  }, [cargando, session, datosListos, hogares.length, errorCarga, segments, router]);
+  }, [cargando, session, datosListos, hogares.length, errorCarga, tutorialPendiente, segments, router]);
 
   if (cargando) {
     return <Cargando />;
@@ -65,6 +81,7 @@ function Gate() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(onboarding)" />
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="tutorial" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="selector-hogar" options={{ presentation: 'modal' }} />
       </Stack>
       {conError ? (

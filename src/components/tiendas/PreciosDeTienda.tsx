@@ -16,22 +16,22 @@ export function PreciosDeTienda({ tiendaId, onRegistrar }: { tiendaId: string; o
       {error && precios.length > 0 ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
 
       {cargando ? (
-        <Text className="text-sm text-ink-muted">Cargando precios...</Text>
+        <Text className="font-normal text-sm text-ink-muted">Cargando precios...</Text>
       ) : error && precios.length === 0 ? (
-        <View className="gap-2 rounded-2xl border border-border bg-surface p-4">
-          <Text className="text-sm text-ink-muted">{error}</Text>
+        <View className="gap-2 rounded-2xl border-2 border-border bg-surface p-4">
+          <Text className="font-normal text-sm text-ink-muted">{error}</Text>
           <Button title="Reintentar" variant="secondary" onPress={refrescar} />
         </View>
       ) : precios.length === 0 ? (
-        <View className="items-center gap-1 rounded-2xl border border-border bg-surface p-5">
-          <Text className="text-3xl">🏷️</Text>
+        <View className="items-center gap-1 rounded-2xl border-2 border-border bg-surface p-5">
+          <Text className="font-normal text-3xl">🏷️</Text>
           <Text className="text-center text-base font-semibold text-ink">Aún no hay precios aquí</Text>
-          <Text className="text-center text-sm text-ink-muted">
+          <Text className="font-normal text-center text-sm text-ink-muted">
             Registra el primer precio y empieza a comparar con tus otras tiendas.
           </Text>
         </View>
       ) : (
-        <View className="rounded-2xl border border-border bg-surface px-3">
+        <View className="rounded-2xl border-2 border-border bg-surface px-3">
           {precios.map((p, i) => (
             <View
               key={`${p.producto_id}-${i}`}
@@ -41,7 +41,7 @@ export function PreciosDeTienda({ tiendaId, onRegistrar }: { tiendaId: string; o
                 <Text className="text-sm font-medium text-ink" numberOfLines={1}>
                   {p.productos?.nombre ?? 'Producto'}
                 </Text>
-                <Text className="text-xs text-ink-muted" numberOfLines={1}>
+                <Text className="font-normal text-xs text-ink-muted" numberOfLines={1}>
                   {[p.productos?.marca, formatearFecha(p.fecha)].filter(Boolean).join(' · ')}
                 </Text>
               </View>

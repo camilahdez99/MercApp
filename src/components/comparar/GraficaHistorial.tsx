@@ -24,8 +24,8 @@ export function GraficaHistorial({ puntos }: { puntos: PuntoGrafica[] }) {
 
   if (datos.length === 0) {
     return (
-      <View className="items-center rounded-2xl border border-border bg-surface p-5">
-        <Text className="text-sm text-ink-muted">Aún no hay precios para graficar.</Text>
+      <View className="items-center rounded-2xl border-2 border-border bg-surface p-5">
+        <Text className="font-normal text-sm text-ink-muted">Aún no hay precios para graficar.</Text>
       </View>
     );
   }
@@ -60,17 +60,17 @@ export function GraficaHistorial({ puntos }: { puntos: PuntoGrafica[] }) {
     : `Evolución del precio, de ${formatearPrecio(datos[0].valor)} a ${formatearPrecio(datos[datos.length - 1].valor)}`;
 
   return (
-    <View className="gap-2 rounded-2xl border border-border bg-surface p-3">
+    <View className="gap-2 rounded-2xl border-2 border-border bg-surface p-3">
       <View onLayout={alAcomodar} accessible accessibilityLabel={resumen}>
         {ancho > 0 ? (
           <Svg width={ancho} height={ALTO}>
             <Line x1={x0} y1={yArriba} x2={x1} y2={yArriba} stroke={colors.border} strokeWidth={1} />
             <Line x1={x0} y1={yAbajo} x2={x1} y2={yAbajo} stroke={colors.border} strokeWidth={1} />
-            <SvgText x={x0 - 6} y={yArriba + 4} fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="end">
+            <SvgText x={x0 - 6} y={yArriba + 4} fontFamily="Nunito_600SemiBold" fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="end">
               {formatearPrecio(maximo)}
             </SvgText>
             {maximo !== minimo ? (
-              <SvgText x={x0 - 6} y={yAbajo + 4} fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="end">
+              <SvgText x={x0 - 6} y={yAbajo + 4} fontFamily="Nunito_600SemiBold" fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="end">
                 {formatearPrecio(minimo)}
               </SvgText>
             ) : null}
@@ -89,15 +89,15 @@ export function GraficaHistorial({ puntos }: { puntos: PuntoGrafica[] }) {
               />
             ))}
             {unico ? (
-              <SvgText x={x0} y={yAbajo + 18} fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="start">
+              <SvgText x={x0} y={yAbajo + 18} fontFamily="Nunito_600SemiBold" fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="start">
                 {formatearFecha(datos[0].fecha)}
               </SvgText>
             ) : (
               <>
-                <SvgText x={x0} y={yAbajo + 18} fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="start">
+                <SvgText x={x0} y={yAbajo + 18} fontFamily="Nunito_600SemiBold" fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="start">
                   {formatearFecha(datos[0].fecha)}
                 </SvgText>
-                <SvgText x={x1} y={yAbajo + 18} fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="end">
+                <SvgText x={x1} y={yAbajo + 18} fontFamily="Nunito_600SemiBold" fontSize={TAM_TEXTO} fill={colors.inkMuted} textAnchor="end">
                   {formatearFecha(datos[datos.length - 1].fecha)}
                 </SvgText>
               </>
@@ -108,7 +108,7 @@ export function GraficaHistorial({ puntos }: { puntos: PuntoGrafica[] }) {
         )}
       </View>
       {unico ? (
-        <Text className="text-center text-xs text-ink-muted">
+        <Text className="font-normal text-center text-xs text-ink-muted">
           Solo hay un precio registrado. Cuando cambie, verás cómo evoluciona.
         </Text>
       ) : null}

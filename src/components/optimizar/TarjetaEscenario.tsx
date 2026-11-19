@@ -50,13 +50,13 @@ export function TarjetaEscenario({
 
   return (
     <View
-      className={`gap-3 rounded-2xl border bg-surface p-4 ${chip ? 'border-primary' : 'border-border'}`}
+      className={`gap-3 rounded-2xl border-2 bg-surface p-4 ${chip ? 'border-marca-menta' : 'border-border'}`}
       accessibilityLabel={`Escenario ${titulo}`}
     >
       <View className="flex-row items-start justify-between gap-2">
         <View className="flex-1 gap-0.5">
           <Text className="text-base font-semibold text-ink">{titulo}</Text>
-          <Text className="text-xs text-ink-muted">{descripcion}</Text>
+          <Text className="font-normal text-xs text-ink-muted">{descripcion}</Text>
         </View>
         {chip ? (
           <View className="rounded-full bg-primary-tint px-3 py-1">
@@ -68,7 +68,7 @@ export function TarjetaEscenario({
       {hayLineas ? (
         <View className="gap-0.5">
           <Text className="text-[28px] font-bold text-ink">{formatearPrecio(e.total)}</Text>
-          <Text className="text-xs text-ink-muted">
+          <Text className="font-normal text-xs text-ink-muted">
             {numTiendas === 1 ? 'En 1 tienda' : `En ${numTiendas} tiendas`}
           </Text>
           {ahorro === 'ahorro' && e.ahorro !== null ? (
@@ -80,19 +80,19 @@ export function TarjetaEscenario({
             </Text>
           ) : null}
           {ahorro === 'igual' ? (
-            <Text className="text-sm text-ink-muted">Pagas lo mismo {conReferencia}</Text>
+            <Text className="font-normal text-sm text-ink-muted">Pagas lo mismo {conReferencia}</Text>
           ) : null}
           {ahorro === 'sin_dato' ? (
-            <Text className="text-xs text-ink-muted">Aún no hay precios para calcular tu ahorro.</Text>
+            <Text className="font-normal text-xs text-ink-muted">Aún no hay precios para calcular tu ahorro.</Text>
           ) : null}
         </View>
       ) : (
-        <Text className="text-sm text-ink-muted">Con los precios que tienes, este escenario no alcanza a cubrir tu lista.</Text>
+        <Text className="font-normal text-sm text-ink-muted">Con los precios que tienes, este escenario no alcanza a cubrir tu lista.</Text>
       )}
 
       {e.aviso_presupuesto?.excede ? (
-        <View className="rounded-xl border border-accent bg-surface px-3 py-2">
-          <Text className="text-sm text-ink">
+        <View className="rounded-xl border-2 border-accent bg-surface px-3 py-2">
+          <Text className="font-normal text-sm text-ink">
             Esto se pasa de tu presupuesto del mes por{' '}
             <Text className="font-bold">{formatearPrecio(e.aviso_presupuesto.exceso)}</Text>.
           </Text>
@@ -113,16 +113,16 @@ export function TarjetaEscenario({
             return (
               <View key={l.item_id} className="flex-row items-start justify-between gap-3">
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-sm text-ink">
+                  <Text className="font-normal text-sm text-ink">
                     {item?.nombre ?? 'Producto'}
                     {item ? <Text className="text-ink-muted"> · {item.cantidad}</Text> : null}
                   </Text>
-                  <Text className="text-xs text-ink-muted">
+                  <Text className="font-normal text-xs text-ink-muted">
                     {productos.get(l.producto_id) ?? 'Producto'} · {textoUnidades(l.unidades_a_comprar)}
                   </Text>
                   {promo ? (
                     <View className="mt-0.5 self-start rounded-full bg-accent px-2 py-0.5">
-                      <Text className="text-xs font-semibold text-white">
+                      <Text className="text-xs font-semibold text-marca-bosque">
                         {ETIQUETA_PROMO[promo.tipo]} · ahorras {formatearPrecio(promo.ahorro)}
                       </Text>
                     </View>
@@ -137,7 +137,7 @@ export function TarjetaEscenario({
 
       {e.faltantes.length > 0 ? (
         <View className="gap-2 border-t border-border pt-3">
-          <Text className="text-sm text-ink">
+          <Text className="font-normal text-sm text-ink">
             Faltan precios de:{' '}
             <Text className="font-semibold">
               {e.faltantes.map((id) => items.get(id)?.nombre ?? 'un producto').join(', ')}

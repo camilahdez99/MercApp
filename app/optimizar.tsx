@@ -197,7 +197,7 @@ export default function OptimizarLista() {
       >
         {optimizacion.error ? <AvisoRecarga mensaje={optimizacion.error} onReintentar={optimizacion.reintentar} /> : null}
 
-        <Text className="text-sm text-ink-muted">{textoReferencia(resultado, nombreReferencia)}</Text>
+        <Text className="font-normal text-sm text-ink-muted">{textoReferencia(resultado, nombreReferencia)}</Text>
 
         <SelectorLimite limite={limite} onCambiar={setLimite} deshabilitado={ocupado || optimizacion.cargando} />
 
@@ -214,7 +214,7 @@ export default function OptimizarLista() {
           </View>
         </View>
 
-        <Text className="text-center text-xs text-ink-muted">
+        <Text className="font-normal text-center text-xs text-ink-muted">
           Los precios son los últimos que se registraron. Al elegir, tu lista guarda dónde comprar cada cosa.
         </Text>
       </ScrollView>

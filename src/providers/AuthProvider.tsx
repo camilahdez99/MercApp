@@ -27,6 +27,9 @@ type AuthState = {
   errorCarga: string | null;
   /** true si no hay sesión, si los datos cargados son de este usuario, o si hubo error de carga. */
   datosListos: boolean;
+  /** true si esta cuenta aún no ha visto el tutorial, en ningún dispositivo. */
+  tutorialPendiente: boolean;
+  marcarTutorialVisto: () => void;
   refrescar: () => Promise<void>;
   cambiarHogar: (hogarId: string) => Promise<void>;
   cerrarSesion: () => Promise<void>;
@@ -43,6 +46,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const ultimaCarga = useRef(0);
   const datosDeRef = useRef<string | null>(null); // usuario cuyos datos ya están cargados
   const [datosDe, setDatosDe] = useState<string | null>(null); // espejo reactivo del ref
+  const [revisionTutorial, setRevisionTutorial] = useState<{ userId: string; visto: boolean } | null>(
+    null
+  );
 
   const cargarDatos = useCallback(async (userId: string | undefined) => {
     const carga = ++ultimaCarga.current;
@@ -118,6 +124,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => sub.subscription.unsubscribe();
   }, [refrescar, cargarDatos]);
 
+  // El tutorial se recuerda en la cuenta (user_metadata), así vale en todos los dispositivos.
+  // La sesión guardada puede ser anterior a haberlo visto en otro, por eso se confirma con el
+  // servidor antes de mostrarlo. Sin conexión no se muestra, para no bloquear la entrada.
+  const userId = session?.user.id;
+  const tutorialVistoEnSesion = session?.user.user_metadata?.tutorial_visto === true;
+  useEffect(() => {
+    if (!userId || tutorialVistoEnSesion) return;
+    let vigente = true;
+    supabase.auth
+      .getUser()
+      .then(({ data, error }) => {
+        if (!vigente) return;
+        setRevisionTutorial({
+          userId,
+          visto: !!error || data.user?.user_metadata?.tutorial_visto === true,
+        });
+      })
+      .catch(() => {
+        if (vigente) setRevisionTutorial({ userId, visto: true });
+      });
+    return () => {
+      vigente = false;
+    };
+  }, [userId, tutorialVistoEnSesion]);
+
   const cambiarHogar = useCallback(
     async (hogarId: string) => {
       if (!session) return;
@@ -141,7 +172,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return activo ?? hogares[0];
   }, [hogares, perfil?.hogar_activo_id]);
 
-  const datosListos = !session || datosDe === session.user.id || errorCarga !== null;
+  const marcarTutorialVisto = useCallback(() => {
+    if (!userId) return;
+    setRevisionTutorial({ userId, visto: true });
+    // Si falla (sin conexión) no se interrumpe al usuario: lo verá otra vez y se reintenta.
+    supabase.auth.updateUser({ data: { tutorial_visto: true } }).catch(() => undefined);
+  }, [userId]);
+
+  const revision = revisionTutorial?.userId === userId ? revisionTutorial : null;
+  const tutorialRevisado = tutorialVistoEnSesion || revision !== null;
+  const tutorialPendiente = !!session && !tutorialVistoEnSesion && revision?.visto === false;
+
+  const datosListos =
+    !session || (datosDe === session.user.id && tutorialRevisado) || errorCarga !== null;
 
   const value: AuthState = {
     cargando,
@@ -151,6 +194,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     hogarActivo,
     errorCarga,
     datosListos,
+    tutorialPendiente,
+    marcarTutorialVisto,
     refrescar,
     cambiarHogar,
     cerrarSesion,

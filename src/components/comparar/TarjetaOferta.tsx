@@ -36,11 +36,11 @@ export function TarjetaOferta({
           {titulo}
         </Text>
         {detalle ? (
-          <Text className="text-sm text-ink-muted" numberOfLines={1}>
+          <Text className="font-normal text-sm text-ink-muted" numberOfLines={1}>
             {detalle}
           </Text>
         ) : null}
-        {fecha ? <Text className="text-xs text-ink-muted">{fecha}</Text> : null}
+        {fecha ? <Text className="font-normal text-xs text-ink-muted">{fecha}</Text> : null}
         {variacion ? (
           <Text className={`text-xs font-medium ${baja ? 'text-primary' : 'text-error'}`}>{variacion}</Text>
         ) : null}
@@ -48,7 +48,7 @@ export function TarjetaOferta({
       <View className="items-end gap-1">
         <Text className="text-lg font-bold text-ink">{valor != null ? formatearPrecio(valor) : ''}</Text>
         {precioUnidad != null && unidadBase ? (
-          <Text className="text-xs text-ink-muted">{formatearPrecioUnidad(precioUnidad, unidadBase)}</Text>
+          <Text className="font-normal text-xs text-ink-muted">{formatearPrecioUnidad(precioUnidad, unidadBase)}</Text>
         ) : null}
         {mejor ? (
           <View className="rounded-full bg-primary-tint px-2 py-0.5">

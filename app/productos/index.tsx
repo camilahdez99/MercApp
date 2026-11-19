@@ -55,7 +55,7 @@ export default function Productos() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          error ? <Text className="mb-3 text-sm text-error">{error}</Text> : undefined
+          error ? <Text className="font-normal mb-3 text-sm text-error">{error}</Text> : undefined
         }
       />
     );
@@ -72,7 +72,7 @@ export default function Productos() {
           placeholderTextColor={colors.inkMuted}
           returnKeyType="search"
           autoCorrect={false}
-          className="h-12 rounded-2xl border border-border bg-surface px-4 text-base text-ink"
+          className="font-normal h-12 rounded-2xl border-2 border-border bg-surface px-4 text-base text-ink"
         />
         <Button title="+ Nuevo producto" variant="secondary" onPress={() => router.push('/productos/nuevo')} />
       </View>

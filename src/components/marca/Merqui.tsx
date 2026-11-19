@@ -1,12 +1,50 @@
+import { Text, View } from 'react-native';
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
+
+import { colors } from '@/theme/colors';
 
 const CASCARA = '#9CCB95';
 const BORDE = '#5E8F5A';
 const OSCURO = '#2F3E46';
 const MEJILLA = '#FFB4A2';
 
+/** Globo de diálogo de Merqui, con la punta hacia abajo. */
+export function BurbujaMerqui({ texto }: { texto: string }) {
+  return (
+    <View className="items-center">
+      <View
+        className="rounded-[18px] bg-surface px-3.5 py-2"
+        style={{ boxShadow: '0 4px 12px rgba(47,62,70,0.08)' }}
+      >
+        <Text className="font-nunito-bold text-sm text-marca-pizarra">{texto}</Text>
+      </View>
+      <View
+        className="-mt-px"
+        style={{
+          borderLeftWidth: 8,
+          borderRightWidth: 8,
+          borderTopWidth: 8,
+          borderLeftColor: 'transparent',
+          borderRightColor: 'transparent',
+          borderTopColor: colors.surface,
+        }}
+      />
+    </View>
+  );
+}
+
 /** Merqui, la mascota aguacate. Con `ojosTapados` se cubre la cara con las manos. */
-export function Merqui({ ojosTapados = false, tamano = 150 }: { ojosTapados?: boolean; tamano?: number }) {
+export function Merqui({
+  ojosTapados = false,
+  parpadeando = false,
+  alegre = false,
+  tamano = 150,
+}: {
+  ojosTapados?: boolean;
+  parpadeando?: boolean;
+  alegre?: boolean;
+  tamano?: number;
+}) {
   return (
     <Svg
       width={tamano}
@@ -46,6 +84,16 @@ export function Merqui({ ojosTapados = false, tamano = 150 }: { ojosTapados?: bo
             strokeWidth={2}
             strokeLinecap="round"
           />
+        </>
+      ) : alegre ? (
+        <>
+          <Path d="M57 74 Q64 64 71 74 M89 74 Q96 64 103 74" fill="none" stroke={OSCURO} strokeWidth={3.5} strokeLinecap="round" />
+          <Path d="M69 83 Q80 102 91 83 Z" fill={OSCURO} stroke={OSCURO} strokeWidth={2} strokeLinejoin="round" />
+        </>
+      ) : parpadeando ? (
+        <>
+          <Path d="M58 72 L70 72 M90 72 L102 72" stroke={OSCURO} strokeWidth={3.5} strokeLinecap="round" />
+          <Path d="M71 84 Q80 93 89 84" fill="none" stroke={OSCURO} strokeWidth={3} strokeLinecap="round" />
         </>
       ) : (
         <>

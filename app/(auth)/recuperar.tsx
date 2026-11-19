@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 
-import { Button, Field, Subtitulo, Titulo } from '@/components/ui';
+import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
+import { Button, Field } from '@/components/ui';
 import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
 import { supabase } from '@/lib/supabase';
@@ -36,16 +37,12 @@ export default function Recuperar() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      className="flex-1 bg-background"
+    <PantallaMerqui
+      burbuja="Tranqui, te ayudo"
+      titulo="Recuperar contraseña"
+      subtitulo={`Te enviaremos un código de ${DIGITOS_CODIGO} dígitos a tu correo para crear una nueva.`}
     >
-      <View className="flex-1 justify-center px-6">
-        <View className="mb-6 gap-1">
-          <Titulo>Recuperar contraseña</Titulo>
-          <Subtitulo>Te enviaremos un código de {DIGITOS_CODIGO} dígitos a tu correo para crear una nueva.</Subtitulo>
-        </View>
-
+      <View className="flex-1 px-6 pt-7">
         <View className="gap-4">
           <Field
             label="Correo"
@@ -64,6 +61,6 @@ export default function Recuperar() {
           <Text className="text-sm font-semibold text-primary">Volver a entrar</Text>
         </Link>
       </View>
-    </KeyboardAvoidingView>
+    </PantallaMerqui>
   );
 }

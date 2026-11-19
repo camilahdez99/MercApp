@@ -108,10 +108,10 @@ export function ComparacionProducto({ productoId, titulo, onVolver, onElegirProd
       <ScrollView contentContainerClassName="gap-4 pb-10" showsVerticalScrollIndicator={false}>
         {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
         {!error && errorResumen ? <AvisoRecarga mensaje={errorResumen} onReintentar={refrescarResumen} /> : null}
-        <View className="gap-1 rounded-2xl border border-border bg-surface p-4">
+        <View className="gap-1 rounded-2xl border-2 border-border bg-surface p-4">
           <Text className="text-lg font-semibold text-ink">{producto.nombre}</Text>
-          <Text className="text-sm text-ink-muted">{detalle}</Text>
-          <Text className="mt-1 text-sm text-primary">Grupo: {producto.grupos_equivalencia.nombre}</Text>
+          <Text className="font-normal text-sm text-ink-muted">{detalle}</Text>
+          <Text className="font-normal mt-1 text-sm text-primary">Grupo: {producto.grupos_equivalencia.nombre}</Text>
         </View>
         {sustitucion ? <SugerenciaSustitucion sustitucion={sustitucion} onVer={onElegirProducto} /> : null}
         <Text className="text-base font-semibold text-ink">Precios por tienda{refrescando ? '...' : ''}</Text>

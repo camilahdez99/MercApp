@@ -18,8 +18,8 @@ export function Opcion({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ selected: activa, disabled }}
-      className={`rounded-full border px-4 py-2 ${
-        activa ? 'border-primary bg-primary-tint' : 'border-border bg-surface'
+      className={`rounded-full border-2 px-4 py-2 ${
+        activa ? 'border-marca-menta bg-primary-tint' : 'border-border bg-surface'
       } ${disabled ? 'opacity-50' : 'active:opacity-80'}`}
     >
       <Text className={`text-sm ${activa ? 'font-semibold text-primary-dark' : 'text-ink'}`}>{texto}</Text>

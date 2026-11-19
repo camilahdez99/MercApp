@@ -3,9 +3,34 @@
 Historial de sesiones de trabajo. Una entrada por sesión, la más reciente arriba.
 Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, decisiones/bloqueos.
 
+## 2026-11-09 — Rediseño con Merqui (fuera del cronograma semanal)
+**Entregable:** login con la mascota Merqui y tutorial animado de primera entrada.
+**Estado:** en la rama `feature/diseno-login`. Trabajo adicional pedido para la presentación.
+
+**Semana 5 cerrada:** criterio de salida comprobado en vivo con 3 necesidades (arroces, leches, carne molida). Una sola tienda: $26.850, ahorro $350. Varias tiendas: $26.300, ahorro $900.
+
+### Hecho
+- **Login:** diseño nuevo, fuentes Nunito y Caveat, colores `marca` y controles en `src/components/marca/`. Las demás pantallas conservan el estilo anterior hasta migrarlas.
+- **Tutorial (`app/tutorial.tsx`):** 5 pasos con Merqui animado, barra de progreso, opción de saltar y confeti al final. Solo muestra funciones que ya existen.
+
+- **Empezar una lista nueva** en Mi lista: cierra la lista activa (`estado = 'cerrada'`) sin borrarla, para no perder el historial de listas que pide APP_FLOW. El siguiente ítem crea la lista nueva.
+
+### Decisiones
+- **"Continuar con Google" queda fuera:** la app no tiene ese inicio de sesión.
+- **El tutorial se recuerda en la cuenta** (`user_metadata.tutorial_visto`) y no en el dispositivo, sin cambiar el esquema. Antes de mostrarlo se confirma con el servidor, porque una sesión guardada puede ser anterior a haberlo visto en otro dispositivo. Sin conexión no se muestra.
+- Las cuentas existentes también lo verán una vez.
+- Punto de restauración: etiqueta local `primera`.
+
+- **Toda la app con el estilo Merqui:** colores globales en `tailwind.config.js` y `src/theme/colors.ts`; las clases de peso (`font-bold`, etc.) ahora usan las familias de Nunito; botones, campos y estados vacíos en `src/components/ui.tsx`; encabezado con Merqui en cuenta y hogar (`PantallaMerqui`). Reemplaza la paleta y la tipografía de DESIGN_BRIEF §2 y §3. Sin cambios de lógica ni de Supabase.
+
+### Pendiente
+- Probar el tutorial completo con una cuenta real y en un celular.
+- Actualizar `docs/DESIGN_BRIEF.md` con la paleta y tipografía nuevas.
+- Revisar el rediseño en un celular.
+
 ## 2026-11-08 — Cierre de semanas 3 y 4, y semana 5 (2 al 8 de noviembre)
 **Entregable:** comparador, lista de mercado optimizada y sustitución de productos.
-**Estado:** semanas 3 y 4 cerradas con prueba en vivo. Semana 5 implementada y desplegada, probada en vivo con 2 necesidades: el criterio de salida pide ≥3 y falta comprobarlo con 3. Alcance de la presentación: hasta la semana 5.
+**Estado:** semanas 3 y 4 cerradas con prueba en vivo. Semana 5 implementada y desplegada, probada en vivo con 2 necesidades; el criterio de ≥3 se comprobó el 2026-11-09 (ver entrada de esa fecha). Alcance de la presentación: hasta la semana 5.
 **Atraso registrado:** del 26 oct al 6 nov no hubo actividad; las semanas 4 y 5 se hicieron juntas entre el 6 y el 8 de noviembre. El cronograma (`.xlsx`) no estaba en el Escritorio: se usó `docs/IMPLEMENTATION_PLAN.md`. También quedan registrados aquí los commits de web/UI del 26 oct (`4718e2e`, `ef127c0`, `0835d09`, `bb21b74`, `cda4c18`), que no estaban en la bitácora.
 
 ### Hecho
@@ -24,7 +49,6 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 - La función corre siempre como el usuario, con RLS; no usa la llave de servicio.
 
 ### Pendiente
-- Comprobar el criterio de salida de la semana 5 con 3 necesidades.
 - `supabase migration repair` para registrar las 4 migraciones; el historial remoto sigue vacío.
 - Activar la protección de contraseñas filtradas en Auth. Los otros 5 avisos de seguridad son intencionales.
 - Revocar las claves de Brevo expuestas durante la configuración.
