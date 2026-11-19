@@ -6,8 +6,9 @@ import { EncabezadoHogar } from '@/components/EncabezadoHogar';
 import { FormularioItem } from '@/components/lista/FormularioItem';
 import { TarjetaItem } from '@/components/lista/TarjetaItem';
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
+import { exportarLista, textoCantidadItem, type DatosLista } from '@/lib/exportarLista';
 import { formatearPrecio } from '@/lib/formato';
-import { esUnidad } from '@/components/productos/unidades';
+import { esUnidad, formatearPresentacion } from '@/components/productos/unidades';
 import { useGrupos } from '@/hooks/useGrupos';
 import {
   actualizarItem,
@@ -65,6 +66,7 @@ export default function MiLista() {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [confirmandoNueva, setConfirmandoNueva] = useState(false);
   const [empezandoNueva, setEmpezandoNueva] = useState(false);
+  const [exportando, setExportando] = useState(false);
 
   async function agregar(datos: DatosItemLista): Promise<Resultado<unknown>> {
     if (!hogarActivo?.id) return { ok: false, error: ERROR_GENERAL };
@@ -117,6 +119,35 @@ export default function MiLista() {
     setEditandoId(null);
     toast.success('¡Listo! Ya tienes una lista nueva.');
     await refrescar();
+  }
+
+  async function compartirLista(secciones: Seccion[], total: number | null) {
+    const datos: DatosLista = {
+      hogar: hogarActivo?.nombre ?? '',
+      fecha: new Date(),
+      total,
+      secciones: secciones.map((s) => ({
+        titulo: s.titulo,
+        subtotal: s.subtotal,
+        items: s.items.map((i) => {
+          const a = i.producto_asignado;
+          const asignado = i.tienda_asignada_id !== null;
+          return {
+            nombre: i.grupos_equivalencia?.nombre ?? 'Grupo sin nombre',
+            cantidad: textoCantidadItem(i.cantidad, i.unidad),
+            comprar:
+              asignado && a
+                ? [a.marca, a.nombre, formatearPresentacion(a.cantidad, a.unidad)].filter(Boolean).join(' · ')
+                : null,
+            precio: asignado ? i.precio_estimado : null,
+          };
+        }),
+      })),
+    };
+    setExportando(true);
+    const error = await exportarLista(datos);
+    setExportando(false);
+    if (error) toast.error(error);
   }
 
   async function usarSustituto(item: ItemLista, productoId: string) {
@@ -266,6 +297,15 @@ export default function MiLista() {
             <View className="mt-2">
               <Button title="Optimizar mi lista" onPress={() => router.push('/optimizar')} />
             </View>
+          ) : null}
+
+          {!sinItems ? (
+            <Button
+              title="Compartir o imprimir lista"
+              variant="secondary"
+              loading={exportando}
+              onPress={() => compartirLista(secciones, hayAsignados ? totalEstimado : null)}
+            />
           ) : null}
 
           {!sinItems && confirmandoNueva ? (
