@@ -3,6 +3,21 @@
 Historial de sesiones de trabajo. Una entrada por sesión, la más reciente arriba.
 Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, decisiones/bloqueos.
 
+## 2026-11-19 — Inicio de semanas 6 y 7
+**Entregable:** preparación (Ola 0) para foto con IA, exportar lista, promociones, alertas, lista compartida, presupuesto y estadísticas.
+**Estado:** en curso.
+**Atraso registrado:** el cronograma va una semana atrasado. La semana 6 cerraba el 15 de noviembre y empieza el 19; las semanas 6 y 7 se trabajan juntas.
+
+### Hecho
+- Rediseño con Merqui unido a `main` (`22d1fa0`), solo local.
+- API key de Gemini guardada por la usuaria como secreto `GEMINI_API_KEY` de Edge Functions.
+
+### Decisiones
+- **Fotos con Gemini Flash multimodal** y no OCR clásico: entiende la etiqueta y devuelve nombre, marca, presentación y precio con confianza por campo; el usuario confirma antes de guardar.
+- **`expo-image-picker` en vez de `expo-camera`:** permite cámara o galería y funciona en la web para la demostración.
+- **Alertas dentro de la app** (tabla `notificaciones` + Realtime). Push hasta la semana 8, con el APK.
+- "Terminar compra" va como función en la base (transaccional).
+
 ## 2026-11-09 — Rediseño con Merqui (fuera del cronograma semanal)
 **Entregable:** login con la mascota Merqui y tutorial animado de primera entrada.
 **Estado:** en la rama `feature/diseno-login`. Trabajo adicional pedido para la presentación.

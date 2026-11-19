@@ -8,7 +8,7 @@ Documentos de contexto en `/docs`: PRD, TRD, APP_FLOW, DESIGN_BRIEF, BACKEND_SCH
 - [x] Repositorio git local enlazado a `https://github.com/camilahdez99/MercApp` (rama `main`).
 - [x] Documentos en `/docs`.
 - [x] Crear proyecto en Supabase (`dglxvtxsmqzrotumdwan`); copiar `SUPABASE_URL` / `ANON_KEY` al `.env` (plantilla en `.env.example`).
-- [ ] Sacar API key de Gemini — necesario antes de la semana 6.
+- [x] Sacar API key de Gemini — guardada como secreto `GEMINI_API_KEY` de Edge Functions (2026-11-19).
 
 ## Semana 1 — 5 al 11 de octubre: Propuesta (FTG)
 - [x] Entrega y ajuste de la FTG.
@@ -52,7 +52,7 @@ Documentos de contexto en `/docs`: PRD, TRD, APP_FLOW, DESIGN_BRIEF, BACKEND_SCH
 **Criterio de salida:** una lista con ≥3 necesidades muestra ambos escenarios con total y ahorro.
 
 ## Semana 6 — 9 al 15 de noviembre: Registro de precios por foto con IA y exportación de la lista
-- [ ] Cámara (`expo-camera`) + compresión (`expo-image-manipulator`) + subida al bucket privado `etiquetas`.
+- [ ] Cámara o galería (`expo-image-picker`, también sirve en web) + compresión (`expo-image-manipulator`) + subida al bucket privado `etiquetas`.
 - [ ] Edge Function `leer-etiqueta` (Gemini Flash, prompt fijo, schema JSON con confianza por campo).
 - [ ] Formulario de confirmación con indicador de confianza, tienda sugerida y fecha de captura.
 - [ ] Guardar `lectura_ia` y `confianza_ia`; medir acierto con ≥20 fotos reales.
@@ -62,7 +62,7 @@ Documentos de contexto en `/docs`: PRD, TRD, APP_FLOW, DESIGN_BRIEF, BACKEND_SCH
 
 ## Semana 7 — 16 al 22 de noviembre: Promociones, alertas, lista compartida, presupuesto y estadísticas
 - [ ] Promociones: registro manual, aviso en comparador y lista, cálculo de ahorro real.
-- [ ] Alertas: trigger + `enviar-alertas` + Expo push + configuración (secretos en Vault).
+- [ ] Alertas **dentro de la app** (decisión del 2026-11-19): trigger que llena `notificaciones`, campana con contador en tiempo real, bandeja y configuración. Push con Expo queda para cuando exista el APK (semana 8): Expo Go en Android no recibe push desde el SDK 53 y la web tampoco.
 - [ ] Lista compartida: Realtime en `lista_items`, estados por ítem, "Terminar compra".
 - [ ] Presupuesto mensual.
 - [ ] Panel de estadísticas (vistas sobre `compras`/`compra_items` + gráficas).
