@@ -958,8 +958,43 @@ export type Database = {
       crear_hogar: { Args: { p_nombre: string }; Returns: string }
       es_admin: { Args: { p_hogar: string }; Returns: boolean }
       es_miembro: { Args: { p_hogar: string }; Returns: boolean }
-      fn_llamar_enviar_alertas: { Args: { p_body: Json }; Returns: undefined }
+      fn_destinatarios_alerta: {
+        Args: { p_hogar: string; p_tipo: string }
+        Returns: {
+          umbral_pct: number
+          usuario_id: string
+        }[]
+      }
+      fn_formato_pesos: { Args: { p: number }; Returns: string }
+      fn_hoy_bogota: { Args: never; Returns: string }
+      fn_nombre_producto: { Args: { p_producto: string }; Returns: string }
+      fn_promos_por_vencer: { Args: never; Returns: number }
+      fn_texto_promo: {
+        Args: { p_promo: Database["public"]["Tables"]["promociones"]["Row"] }
+        Returns: string
+      }
       generar_invitacion: { Args: { p_hogar: string }; Returns: string }
+      sugerir_productos: {
+        Args: { p_hogar: string; p_texto: string }
+        Returns: {
+          id: string
+          nombre: string
+          similitud: number
+        }[]
+      }
+      sugerir_tienda: {
+        Args: { p_hogar: string; p_texto: string }
+        Returns: {
+          id: string
+          nombre: string
+          similitud: number
+        }[]
+      }
+      terminar_compra: {
+        Args: { p_items: Json; p_lista_id: string }
+        Returns: Json
+      }
+      texto_comparable: { Args: { p: string }; Returns: string }
       unirse_hogar: { Args: { p_codigo: string }; Returns: string }
     }
     Enums: {
