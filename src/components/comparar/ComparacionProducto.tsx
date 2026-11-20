@@ -10,6 +10,8 @@ import { formatearFecha, formatearPresentacion } from '@/components/productos/un
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { useComparacionProducto } from '@/hooks/useComparador';
 import { useResumenesProducto } from '@/hooks/useHistorial';
+import { usePromocionesVigentes } from '@/hooks/usePromociones';
+import { promoDe } from '@/lib/promociones';
 import { rutas } from '@/lib/rutas';
 
 type Props = {
@@ -24,6 +26,7 @@ export function ComparacionProducto({ productoId, titulo, onVolver, onElegirProd
   const router = useRouter();
   const { producto, ofertasGrupo, cargando, refrescando, error, refrescar } = useComparacionProducto(productoId);
   const { resumenes, error: errorResumen, refrescar: refrescarResumen } = useResumenesProducto(productoId);
+  const { promos } = usePromocionesVigentes({ productoId });
 
   const encabezado = <EncabezadoVolver titulo={producto?.nombre ?? titulo} onVolver={onVolver} />;
 
@@ -95,6 +98,7 @@ export function ComparacionProducto({ productoId, titulo, onVolver, onElegirProd
               mejor={i === 0 && ordenadas.length > 1}
               variacion={textoVariacion(variacion)}
               baja={(variacion ?? 0) < 0}
+              promo={promoDe(promos, o.producto_id, o.tienda_id)}
             />
           );
         })}
@@ -117,6 +121,7 @@ export function ComparacionProducto({ productoId, titulo, onVolver, onElegirProd
         <Text className="text-base font-semibold text-ink">Precios por tienda{refrescando ? '...' : ''}</Text>
         {lista}
         {propias.length > 0 ? <Button title="Ver historial" variant="secondary" onPress={verHistorial} /> : null}
+        <Button title="Ver promociones" variant="ghost" onPress={() => router.push(rutas.promociones)} />
         <AgregarALista
           grupo={{ id: producto.grupo_id, nombre: producto.grupos_equivalencia.nombre, tipo: producto.grupos_equivalencia.tipo_medida }}
           productoId={producto.id}

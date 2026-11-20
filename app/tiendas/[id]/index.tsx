@@ -135,6 +135,12 @@ export default function DetalleTienda() {
 
         <View className="gap-2">
           <Button
+            title="Registrar promoción"
+            variant="secondary"
+            onPress={() => router.push(rutas.nuevaPromocion({ tiendaId: tienda.id }))}
+          />
+          <Button title="Ver promociones" variant="ghost" onPress={() => router.push(rutas.promociones)} />
+          <Button
             title="Editar tienda"
             variant="secondary"
             onPress={() =>
