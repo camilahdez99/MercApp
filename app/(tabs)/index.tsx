@@ -1,11 +1,17 @@
 import { ScrollView, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 
 import { EncabezadoHogar } from '@/components/EncabezadoHogar';
+import { BarraPresupuesto } from '@/components/estadisticas/BarraPresupuesto';
 import { Screen } from '@/components/ui';
+import { useEstadisticas } from '@/hooks/useEstadisticas';
+import { rutas } from '@/lib/rutas';
 import { useAuth } from '@/providers/AuthProvider';
 
 export default function Inicio() {
   const { perfil, hogarActivo } = useAuth();
+  const router = useRouter();
+  const { actual, presupuesto } = useEstadisticas();
 
   return (
     <Screen>
@@ -19,10 +25,16 @@ export default function Inicio() {
             Bienvenido a {hogarActivo?.nombre}
           </Text>
           <Text className="font-normal mt-2 text-sm text-ink">
-            Aquí verás tu ahorro del mes y tu presupuesto cuando empieces a registrar precios y
-            compras.
+            Aquí verás tu ahorro y tu gasto del mes a medida que registres compras.
           </Text>
         </View>
+
+        <BarraPresupuesto
+          gasto={actual.gasto}
+          compras={actual.compras}
+          presupuesto={presupuesto}
+          onPress={() => router.push(rutas.estadisticas)}
+        />
 
         <View className="rounded-2xl border-2 border-border bg-surface p-5">
           <Text className="text-base font-semibold text-ink">Primeros pasos</Text>
