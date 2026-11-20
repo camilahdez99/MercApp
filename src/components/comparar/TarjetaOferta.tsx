@@ -1,6 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 
+import { ChipPromo } from '@/components/promociones/ChipPromo';
 import { formatearPrecio, formatearPrecioUnidad } from '@/lib/formato';
+import type { PromoTexto } from '@/lib/promociones';
 
 type Props = {
   titulo: string;
@@ -13,6 +15,8 @@ type Props = {
   /** Texto de variación ("Bajó 5%"); `baja` decide el color. */
   variacion?: string | null;
   baja?: boolean;
+  /** Promoción vigente de esta oferta; se muestra como chip naranja. */
+  promo?: PromoTexto | null;
   onPress?: () => void;
 };
 
@@ -27,6 +31,7 @@ export function TarjetaOferta({
   mejor,
   variacion,
   baja,
+  promo,
   onPress,
 }: Props) {
   const contenido = (
@@ -44,6 +49,7 @@ export function TarjetaOferta({
         {variacion ? (
           <Text className={`text-xs font-medium ${baja ? 'text-primary' : 'text-error'}`}>{variacion}</Text>
         ) : null}
+        {promo ? <ChipPromo promo={promo} /> : null}
       </View>
       <View className="items-end gap-1">
         <Text className="text-lg font-bold text-ink">{valor != null ? formatearPrecio(valor) : ''}</Text>

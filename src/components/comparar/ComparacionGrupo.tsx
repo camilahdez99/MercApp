@@ -8,6 +8,8 @@ import { formatearFecha, formatearPresentacion } from '@/components/productos/un
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { useOfertasGrupo } from '@/hooks/useComparador';
 import { useGrupos } from '@/hooks/useGrupos';
+import { usePromocionesVigentes } from '@/hooks/usePromociones';
+import { promoDe } from '@/lib/promociones';
 
 type Props = {
   grupoId: string;
@@ -20,6 +22,7 @@ type Props = {
 export function ComparacionGrupo({ grupoId, titulo, onVolver, onElegirProducto }: Props) {
   const { ofertas, cargando, error, refrescar } = useOfertasGrupo(grupoId);
   const { grupos } = useGrupos();
+  const { promos } = usePromocionesVigentes();
   const grupo = grupos.find((g) => g.id === grupoId);
   const encabezado = <EncabezadoVolver titulo={titulo} onVolver={onVolver} />;
 
@@ -78,6 +81,7 @@ export function ComparacionGrupo({ grupoId, titulo, onVolver, onElegirProducto }
               precioUnidad={o.precio_unidad_base}
               unidadBase={o.unidad_base}
               mejor={i === 0 && ordenadas.length > 1}
+              promo={promoDe(promos, o.producto_id, o.tienda_id)}
               onPress={productoId ? () => onElegirProducto(productoId, o.productos?.nombre ?? 'Producto') : undefined}
             />
           );

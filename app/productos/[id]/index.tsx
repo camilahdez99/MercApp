@@ -7,6 +7,9 @@ import { formatearFecha, formatearPresentacion } from '@/components/productos/un
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { useCategorias } from '@/hooks/useGrupos';
 import { usePreciosProducto } from '@/hooks/usePrecios';
+import { usePromocionesVigentes } from '@/hooks/usePromociones';
+import { ChipPromo } from '@/components/promociones/ChipPromo';
+import { textoVigencia, hoyBogota } from '@/lib/promociones';
 import { eliminarProducto, useProducto } from '@/hooks/useProductos';
 import { formatearPrecio, formatearPrecioUnidad } from '@/lib/formato';
 import { rutas } from '@/lib/rutas';
@@ -24,6 +27,7 @@ export default function DetalleProducto() {
   const { categorias } = useCategorias();
   const { precios, cargando: cargandoPrecios, error: errorPrecios, refrescar: refrescarPrecios } =
     usePreciosProducto(id);
+  const { promos } = usePromocionesVigentes({ productoId: id });
 
   const [confirmando, setConfirmando] = useState(false);
   const [eliminando, setEliminando] = useState(false);
@@ -156,6 +160,33 @@ export default function DetalleProducto() {
               onPress={() => router.push({ pathname: '/productos/[id]/historial', params: { id: producto.id } })}
             />
           ) : null}
+        </View>
+
+        <View className="gap-3">
+          <Text className="text-base font-semibold text-ink">Promociones vigentes</Text>
+          {promos.length === 0 ? (
+            <Text className="font-normal text-sm text-ink-muted">Ahora no hay promociones para este producto.</Text>
+          ) : (
+            promos.map((pr) => (
+              <View
+                key={pr.id}
+                className="flex-row items-center gap-3 rounded-2xl border-2 border-border bg-surface p-4"
+              >
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-base font-semibold text-ink" numberOfLines={1}>
+                    {pr.tiendas?.nombre ?? 'Tienda'}
+                  </Text>
+                  <Text className="font-normal text-xs text-ink-muted">{textoVigencia(pr, hoyBogota())}</Text>
+                </View>
+                <ChipPromo promo={pr} />
+              </View>
+            ))
+          )}
+          <Button
+            title="Registrar promoción"
+            variant="secondary"
+            onPress={() => router.push(rutas.nuevaPromocion({ productoId: producto.id }))}
+          />
         </View>
 
         <View className="gap-3">
