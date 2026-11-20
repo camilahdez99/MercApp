@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { EncabezadoHogar } from '@/components/EncabezadoHogar';
 import { FormularioItem } from '@/components/lista/FormularioItem';
 import { TarjetaItem } from '@/components/lista/TarjetaItem';
+import { esDeCompra } from '@/components/lista/terminarCompra';
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { exportarLista, textoCantidadItem, type DatosLista } from '@/lib/exportarLista';
 import { formatearPrecio } from '@/lib/formato';
@@ -13,13 +14,16 @@ import { useGrupos } from '@/hooks/useGrupos';
 import {
   actualizarItem,
   agregarItem,
+  cambiarEstadoItem,
   cerrarListaActiva,
   eliminarItem,
   useLista,
   type DatosItemLista,
+  type EstadoItem,
   type ItemLista,
 } from '@/hooks/useLista';
 import { ERROR_GENERAL, type Resultado } from '@/lib/errores';
+import { rutas } from '@/lib/rutas';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -56,7 +60,7 @@ function armarSecciones(items: ItemLista[]): Seccion[] {
 export default function MiLista() {
   const router = useRouter();
   const toast = useToast();
-  const { hogarActivo } = useAuth();
+  const { hogarActivo, session } = useAuth();
   const { lista, items, cargando, error, refrescar } = useLista();
   const { grupos, cargando: cargandoGrupos } = useGrupos();
 
@@ -165,6 +169,15 @@ export default function MiLista() {
     await refrescar();
   }
 
+  async function marcar(item: ItemLista, estado: EstadoItem, sustitutoId?: string) {
+    const r = await cambiarEstadoItem(item.id, estado, sustitutoId ?? null);
+    if (!r.ok) {
+      toast.error(r.error);
+      return;
+    }
+    await refrescar();
+  }
+
   if (cargando) {
     return (
       <Screen>
@@ -188,6 +201,7 @@ export default function MiLista() {
   const hayAsignados = asignados.length > 0;
   const totalEstimado = asignados.reduce((n, i) => n + (i.precio_estimado ?? 0), 0);
   const secciones = armarSecciones(items);
+  const comprados = items.filter(esDeCompra).length;
 
   const renderItem = (item: ItemLista) =>
     editandoId === item.id ? (
@@ -203,6 +217,7 @@ export default function MiLista() {
       <TarjetaItem
         key={item.id}
         item={item}
+        usuarioId={session?.user.id ?? null}
         ocupado={quitandoId === item.id}
         onEditar={() => {
           setAgregando(false);
@@ -210,6 +225,7 @@ export default function MiLista() {
         }}
         onEliminar={() => quitar(item.id)}
         onUsarSustituto={(productoId) => usarSustituto(item, productoId)}
+        onCambiarEstado={(estado, sustitutoId) => marcar(item, estado, sustitutoId)}
       />
     );
 
@@ -250,6 +266,12 @@ export default function MiLista() {
           showsVerticalScrollIndicator={false}
         >
           {error ? <AvisoRecarga mensaje={error} onReintentar={refrescar} /> : null}
+
+          {!sinItems && comprados > 0 ? (
+            <Text className="font-normal text-sm text-ink-muted">
+              {comprados} de {items.length} {items.length === 1 ? 'listo' : 'listos'}. Lo que marque cualquiera de tu hogar se ve aquí al instante.
+            </Text>
+          ) : null}
 
           {hayAsignados ? (
             <View className="gap-0.5 rounded-2xl bg-primary-tint p-4">
@@ -293,9 +315,19 @@ export default function MiLista() {
             />
           )}
 
-          {!sinItems ? (
+          {lista && comprados > 0 ? (
             <View className="mt-2">
-              <Button title="Optimizar mi lista" onPress={() => router.push('/optimizar')} />
+              <Button title="Terminar compra" onPress={() => router.push(rutas.terminarCompra(lista.id))} />
+            </View>
+          ) : null}
+
+          {!sinItems ? (
+            <View className={lista && comprados > 0 ? '' : 'mt-2'}>
+              <Button
+                title="Optimizar mi lista"
+                variant={comprados > 0 ? 'secondary' : 'primary'}
+                onPress={() => router.push('/optimizar')}
+              />
             </View>
           ) : null}
 
