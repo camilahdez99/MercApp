@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter, type Href } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 import { EncabezadoSecundario } from '@/components/EncabezadoSecundario';
 import { BarraPresupuesto } from '@/components/estadisticas/BarraPresupuesto';
@@ -9,10 +9,11 @@ import { AvisoRecarga, EstadoCarga, EstadoError, Screen } from '@/components/ui'
 import { useComprasRecientes, useEstadisticas } from '@/hooks/useEstadisticas';
 import { nombreMes, textoAhorro } from '@/lib/estadisticas';
 import { formatearPrecio } from '@/lib/formato';
+import { rutas } from '@/lib/rutas';
 import { colors } from '@/theme/colors';
 
 const TITULO = 'Estadísticas';
-const PRESUPUESTO = '/presupuesto' as Href;
+const PRESUPUESTO = rutas.presupuesto;
 
 function Dato({ etiqueta, valor, color }: { etiqueta: string; valor: string; color?: string }) {
   return (

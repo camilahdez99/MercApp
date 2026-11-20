@@ -13,6 +13,7 @@ export const rutas = {
   terminarCompra: (listaId: string) =>
     ({ pathname: '/terminar-compra', params: { listaId } }) as unknown as Href,
   estadisticas: '/estadisticas' as Href,
+  presupuesto: '/presupuesto' as Href,
   detalleProducto: (id: string) => `/productos/${id}` as Href,
   detalleTienda: (id: string) => `/tiendas/${id}` as Href,
 };
