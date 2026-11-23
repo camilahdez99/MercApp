@@ -25,10 +25,12 @@ import {
  * Modelo de Gemini. Estable, acepta imagen y salida estructurada, con capa gratuita
  * (https://ai.google.dev/gemini-api/docs/models y .../pricing, verificado 2026-11-19).
  */
-// 2026-11-23: se pasa a gemini-3.8-flash (más nuevo, cupo gratis propio) porque el
-// cupo diario de gemini-3.6-flash se agotó con la medición de 20 fotos.
-const MODELO_GEMINI = 'gemini-3.8-flash';
-const URL_GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${MODELO_GEMINI}:generateContent`;
+// Modelos en orden de preferencia (2026-11-23). Si uno está saturado (503/500) o sin
+// cupo (429), se pasa al siguiente: el cupo gratis se cuenta por modelo y gemini-3.6-flash
+// se agotó con la medición de 20 fotos.
+const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'] as const;
+const urlGemini = (modelo: string) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
 
 const BUCKET = 'etiquetas';
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -158,29 +160,42 @@ async function leerPeticion(req: Request): Promise<PeticionEtiqueta> {
 
 // --- Gemini -------------------------------------------------------------------------
 
-/** Gemini responde 503 cuando está saturado: se reintenta una vez tras una pausa corta. */
-async function leerConGemini(llave: string, mime: string, base64: string): Promise<string> {
-  try {
-    return await intentoGemini(llave, mime, base64);
-  } catch (e) {
-    if (!(e instanceof ErrorReintentable)) throw e;
-    await new Promise((r) => setTimeout(r, 1500));
+/**
+ * Prueba los modelos en orden. Saturado (503/500) o sin cupo (429) → siguiente modelo
+ * tras una pausa corta. Si ninguno responde: `ia_sin_cupo` si todos fallaron por cupo,
+ * si no `ia_fallo`.
+ */
+async function leerConGemini(
+  llave: string,
+  mime: string,
+  base64: string,
+): Promise<{ texto: string; modelo: string }> {
+  let todosSinCupo = true;
+  for (const [i, modelo] of MODELOS_GEMINI.entries()) {
+    if (i > 0) await new Promise((r) => setTimeout(r, 800));
     try {
-      return await intentoGemini(llave, mime, base64);
-    } catch (e2) {
-      throw e2 instanceof ErrorReintentable ? new ErrorEtiquetaHttp('ia_fallo') : e2;
+      return { texto: await intentoGemini(modelo, llave, mime, base64), modelo };
+    } catch (e) {
+      if (e instanceof ErrorSinCupo) continue;
+      if (e instanceof ErrorReintentable) {
+        todosSinCupo = false;
+        continue;
+      }
+      throw e;
     }
   }
+  throw new ErrorEtiquetaHttp(todosSinCupo ? 'ia_sin_cupo' : 'ia_fallo');
 }
 
+class ErrorSinCupo extends Error {}
 class ErrorReintentable extends Error {}
 
-async function intentoGemini(llave: string, mime: string, base64: string): Promise<string> {
+async function intentoGemini(modelo: string, llave: string, mime: string, base64: string): Promise<string> {
   const control = new AbortController();
   const timer = setTimeout(() => control.abort(), TIMEOUT_MS);
   let res: Response;
   try {
-    res = await fetch(URL_GEMINI, {
+    res = await fetch(urlGemini(modelo), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': llave },
       body: JSON.stringify({
@@ -200,9 +215,12 @@ async function intentoGemini(llave: string, mime: string, base64: string): Promi
     clearTimeout(timer);
   }
 
-  if (res.status === 429) throw new ErrorEtiquetaHttp('ia_sin_cupo');
+  if (res.status === 429) {
+    console.error('[leer-etiqueta] gemini: sin cupo', modelo);
+    throw new ErrorSinCupo();
+  }
   if (res.status === 503 || res.status === 500) {
-    console.error('[leer-etiqueta] gemini: estado', res.status);
+    console.error('[leer-etiqueta] gemini: estado', res.status, modelo);
     throw new ErrorReintentable();
   }
   if (!res.ok) {
@@ -308,7 +326,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const bytes = new Uint8Array(await blob.arrayBuffer());
     if (bytes.length > MAX_BYTES) throw new ErrorEtiquetaHttp('foto_muy_grande');
 
-    const texto = await leerConGemini(llave, mimeDe(foto_path, blob.type), base64De(bytes));
+    const { texto, modelo } = await leerConGemini(llave, mimeDe(foto_path, blob.type), base64De(bytes));
     const salida = parsearRespuestaModelo(texto);
     if (!salida) {
       console.error('[leer-etiqueta] respuesta del modelo no válida');
@@ -320,7 +338,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const textoProducto = [lectura.marca, lectura.nombre].filter(Boolean).join(' ');
     const sugerencias = await sugerir(supabase, hogarId, textoProducto, lectura.tienda_detectada);
 
-    const respuesta: RespuestaEtiqueta = { lectura, confianza, sugerencias, modelo: MODELO_GEMINI };
+    const respuesta: RespuestaEtiqueta = { lectura, confianza, sugerencias, modelo };
     return responder(200, respuesta);
   } catch (e) {
     if (e instanceof ErrorEtiquetaHttp) return responderError(e);
