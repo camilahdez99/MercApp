@@ -28,7 +28,7 @@ import {
 // Modelos en orden de preferencia (2026-11-23). Si uno está saturado (503/500) o sin
 // cupo (429), se pasa al siguiente: el cupo gratis se cuenta por modelo y gemini-3.6-flash
 // se agotó con la medición de 20 fotos.
-const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'] as const;
+const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.6-flash'] as const;
 const urlGemini = (modelo: string) =>
   `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
 
