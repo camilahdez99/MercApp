@@ -37,15 +37,25 @@ export default function ConfirmarFoto() {
   }, [fotoPath]);
 
   // Si se sale sin guardar (atrás, cancelar), la foto subida se borra del bucket.
+  // `beforeRemove` cubre la navegación de la app; en la web el botón "atrás" del
+  // navegador no lo dispara, por eso también se borra al desmontar la pantalla.
   useEffect(() => {
     if (!fotoPath) return;
+    let borrada = false;
+    const borrar = () => {
+      if (guardado.current || borrada) return;
+      borrada = true;
+      void borrarFotoEtiqueta(fotoPath);
+    };
     // `beforeRemove` existe en React Navigation pero Expo Router no lo tipa.
     const escuchable = navigation as unknown as {
       addListener: (evento: string, cb: () => void) => () => void;
     };
-    return escuchable.addListener('beforeRemove', () => {
-      if (!guardado.current) void borrarFotoEtiqueta(fotoPath);
-    });
+    const quitar = escuchable.addListener('beforeRemove', borrar);
+    return () => {
+      quitar();
+      borrar();
+    };
   }, [navigation, fotoPath]);
 
   async function guardar(datos: DatosPrecio): Promise<Resultado<unknown>> {
