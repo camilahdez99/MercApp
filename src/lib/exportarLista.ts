@@ -117,7 +117,8 @@ export function htmlDeLista(datos: DatosLista): string {
   .total { display: flex; justify-content: space-between; margin-top: 18px; padding: 12px 16px; background: #7BC8A4; border-radius: 14px; font-weight: 800; font-size: 17px; }
   .vacia { color: #2E7D5B; }
   .pie { margin-top: 28px; text-align: center; font-size: 11px; color: #2E7D5B; }
-  @media print { body { background: #FFF8F0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  @page { margin: 14mm; }
+  @media print { body { background: #fff; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
@@ -154,6 +155,36 @@ export function textoDeLista(datos: DatosLista): string {
 }
 
 /**
+ * Web: abre el diálogo de impresión (desde ahí también se guarda como PDF) solo con el
+ * documento de la lista, sin nada de la app. El iframe se quita al terminar.
+ */
+function imprimirHtmlEnWeb(html: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const marco = document.createElement('iframe');
+    marco.setAttribute('aria-hidden', 'true');
+    marco.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+    const quitar = () => setTimeout(() => marco.remove(), 1000);
+    marco.onload = async () => {
+      try {
+        const ventana = marco.contentWindow;
+        if (!ventana) throw new Error('sin ventana');
+        // Espera la fuente (Nunito) para que el PDF no salga con la letra de respaldo.
+        await Promise.race([ventana.document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]);
+        ventana.addEventListener('afterprint', quitar, { once: true });
+        ventana.focus();
+        ventana.print();
+        resolve();
+      } catch (e) {
+        marco.remove();
+        reject(e);
+      }
+    };
+    marco.srcdoc = html;
+    document.body.appendChild(marco);
+  });
+}
+
+/**
  * Nativo: genera un PDF y abre el menú de compartir. Web: abre el diálogo de impresión.
  * Devuelve un mensaje de error en español, o null si todo salió bien.
  */
@@ -161,11 +192,13 @@ export async function exportarLista(datos: DatosLista): Promise<string | null> {
   try {
     const html = htmlDeLista(datos);
     const { Platform } = await import('react-native');
-    const Print = await import('expo-print');
     if (Platform.OS === 'web') {
-      await Print.printAsync({ html });
+      // En la web, expo-print ignora `html` e imprime la página entera de la app (botones
+      // incluidos). Se imprime el documento de la lista dentro de un iframe oculto.
+      await imprimirHtmlEnWeb(html);
       return null;
     }
+    const Print = await import('expo-print');
     const Sharing = await import('expo-sharing');
     if (!(await Sharing.isAvailableAsync())) {
       return 'En este dispositivo no se pueden compartir archivos.';
