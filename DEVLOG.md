@@ -3,6 +3,47 @@
 Historial de sesiones de trabajo. Una entrada por sesión, la más reciente arriba.
 Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, decisiones/bloqueos.
 
+## 2026-11-23 — Cierre de semanas 6 y 7
+**Entregable:** medición del acierto de la IA con fotos reales y semana 7 completa (promociones, alertas, lista compartida, terminar compra, presupuesto y estadísticas).
+**Estado:** semanas 6 y 7 cerradas con sus criterios de salida comprobados en vivo. Siguen una semana atrasadas respecto al cronograma.
+
+### Hecho
+- **Migraciones de la semana 7**, corridas por la usuaria en el SQL Editor el 2026-11-19 y probadas en una transacción que se deshizo:
+  - `alertas_en_la_base`: las alertas se generan con triggers en `precios` y `promociones`, más un `pg_cron` diario para "promo por vencer". Ya no usan pg_net ni Vault y respetan `alertas_config` (sin fila = activa, umbral 10 %). `v_promociones_vigentes` usa la fecha de Bogotá.
+  - `terminar_compra`: RPC transaccional que crea `compras` y `compra_items` por tienda, calcula el ahorro frente a la tienda de referencia y cierra la lista. `v_estadisticas_mes` agrupa por mes de Bogotá.
+- **Cuatro ramas unidas a `main`:**
+  - `feature/promociones`: registrar y listar promociones, chip naranja en comparador y detalle de producto.
+  - `feature/lista-compartida`: Realtime, estados por ítem y pantalla "Terminar compra".
+  - `feature/alertas`: campana con contador en vivo, bandeja y configuración por tipo y umbral.
+  - `feature/presupuesto-estadisticas`: barra en Inicio, presupuesto (solo el admin lo edita) y estadísticas con gráfica de 6 meses.
+- **Pruebas:** 170 pruebas pasan y el typecheck sale limpio.
+- **Acierto de la IA con 20 fotos reales** (Éxito, 23/11), pasadas por la app (Escanear → leer-etiqueta). La medición se hizo comparando con lo que dice cada etiqueta; los precios no se guardaron.
+  - **Leídas:** 17 de 20. Las 11 y 19 fallaron por 503 de Gemini (ya con el reintento) y la 20 se quedó sin cupo del plan gratis.
+  - **De las 17 leídas:** precio 17/17, nombre 17/17, marca 17/17 y presentación 16/17. La foto 13 leyó 500 g del empaque y la etiqueta de la góndola decía 450 g.
+  - **Contando las 20:** precio correcto 85 % y registro completo correcto 80 %.
+  - **Foto 3 (Chocolisto):** había precio normal ($27.050) y precio de promoción ($18.900); la IA tomó el de promoción, que es el que se paga.
+  - **Tienda:** solo se detectó en la foto 10 (Éxito, correcto), porque las etiquetas de góndola no traen la tienda.
+  - **Sugerencias:** algunas sobran, por ejemplo "arroz blanco" para el pan.
+- **Criterio de salida de la semana 7, comprobado en vivo** con las dos cuentas de "mi casa" en dos pestañas (`localhost` y `127.0.0.1`):
+  - Lo que se agrega o marca en una cuenta aparece en la otra sin recargar.
+  - Un precio más barato generó la alerta "precio más bajo" con el contador en ambas cuentas.
+  - Una promoción 2x1 generó "promo nueva".
+  - "Terminar compra" registró $4.300 con ahorro de $300 frente a Éxito y la lista quedó cerrada; las estadísticas lo muestran.
+- **Corrección:** en la web, salir de la confirmación con el "atrás" del navegador no borraba la foto subida (`beforeRemove` no se dispara). Ahora también se borra al desmontar la pantalla (`532c231`). Se comprobó en vivo.
+
+### Pendiente
+- Reintentar las fotos 11, 19 y 20 cuando haya cupo de Gemini.
+- La semana 8 pide medir con ≥50 fotos; el cupo gratis de Gemini se agota rápido, así que conviene repartir la medición en varios días.
+- **"Terminar compra" sin optimizar:** si la lista no se optimizó y el ítem no tiene producto preferido, no deja elegir el producto y lo deja fuera. Hay que optimizar antes; conviene permitir elegirlo ahí.
+- **Datos de prueba en "mi casa":** precio de leche $4.300, compra de $4.300, promo 2x1 de leche en Éxito, alertas, el precio de arroz de la semana 6 y unas 23 fotos de prueba en el bucket `etiquetas` que quedaron antes de la corrección. Se borran si la usuaria lo aprueba.
+- Aviso en "Optimizar" cuando la lista supera lo que queda del presupuesto (APP_FLOW §8).
+- Probar en un celular la cámara y "Compartir o imprimir lista".
+
+### Decisiones
+- **Alertas generadas en SQL**, sin Edge Function: en la app no hacen falta push ni secretos, y registrar un precio nunca falla por culpa de una alerta.
+- **Cada precio genera como mucho una alerta por persona**, la de mayor prioridad que tenga activa: precio mínimo > más barato en otra tienda > bajada o subida.
+- **Ahorro honesto:** se cuentan solo los productos que tienen precio en la tienda de referencia. Puede salir 0 o negativo, y así se muestra.
+
 ## 2026-11-19 — Inicio de semanas 6 y 7
 **Entregable:** preparación (Ola 0) para foto con IA, exportar lista, promociones, alertas, lista compartida, presupuesto y estadísticas.
 **Estado:** en curso.

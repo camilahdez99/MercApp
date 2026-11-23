@@ -55,19 +55,19 @@ Documentos de contexto en `/docs`: PRD, TRD, APP_FLOW, DESIGN_BRIEF, BACKEND_SCH
 - [x] Cámara o galería (`expo-image-picker`, también sirve en web) + compresión (`expo-image-manipulator`) + subida al bucket privado `etiquetas`.
 - [x] Edge Function `leer-etiqueta` (Gemini Flash, prompt fijo, schema JSON con confianza por campo).
 - [x] Formulario de confirmación con indicador de confianza, tienda sugerida y fecha de captura.
-- [ ] Guardar `lectura_ia` y `confianza_ia` (hecho); medir acierto con ≥20 fotos reales (`scripts/12_acierto_ia.sql`, pendiente).
+- [x] Guardar `lectura_ia` y `confianza_ia`; acierto medido con 20 fotos reales el 2026-11-23: 17 leídas (3 fallos de Gemini), precio 17/17, completo 16/17 (ver DEVLOG).
 - [x] Exportar, imprimir y compartir la lista (`expo-print` + `expo-sharing`).
 
 **Criterio de salida:** se registra un precio completo tomando solo una foto, con confirmación.
 
 ## Semana 7 — 16 al 22 de noviembre: Promociones, alertas, lista compartida, presupuesto y estadísticas
-- [ ] Promociones: registro manual, aviso en comparador y lista, cálculo de ahorro real.
-- [ ] Alertas **dentro de la app** (decisión del 2026-11-19): trigger que llena `notificaciones`, campana con contador en tiempo real, bandeja y configuración. Push con Expo queda para cuando exista el APK (semana 8): Expo Go en Android no recibe push desde el SDK 53 y la web tampoco.
-- [ ] Lista compartida: Realtime en `lista_items`, estados por ítem, "Terminar compra".
-- [ ] Presupuesto mensual.
-- [ ] Panel de estadísticas (vistas sobre `compras`/`compra_items` + gráficas).
+- [x] Promociones: registro manual, aviso en comparador y lista, cálculo de ahorro real.
+- [x] Alertas **dentro de la app** (decisión del 2026-11-19): trigger que llena `notificaciones`, campana con contador en tiempo real, bandeja y configuración. Push con Expo queda para cuando exista el APK (semana 8): Expo Go en Android no recibe push desde el SDK 53 y la web tampoco.
+- [x] Lista compartida: Realtime en `lista_items`, estados por ítem, "Terminar compra".
+- [x] Presupuesto mensual.
+- [x] Panel de estadísticas (vistas sobre `compras`/`compra_items` + gráficas).
 
-**Criterio de salida:** dos miembros ven la misma lista en tiempo real y reciben al menos una alerta.
+**Criterio de salida:** dos miembros ven la misma lista en tiempo real y reciben al menos una alerta. Comprobado en vivo el 2026-11-23.
 
 ## Semana 8 — 23 al 29 de noviembre: Pruebas con usuarios y corrección de errores
 - [ ] Pruebas con usuarios reales (checklist de TRD §6) y medición de acierto de IA con ≥50 fotos.
