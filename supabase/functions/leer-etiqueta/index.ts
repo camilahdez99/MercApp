@@ -25,7 +25,9 @@ import {
  * Modelo de Gemini. Estable, acepta imagen y salida estructurada, con capa gratuita
  * (https://ai.google.dev/gemini-api/docs/models y .../pricing, verificado 2026-11-19).
  */
-const MODELO_GEMINI = 'gemini-3.6-flash';
+// 2026-11-23: se pasa a gemini-3.8-flash (más nuevo, cupo gratis propio) porque el
+// cupo diario de gemini-3.6-flash se agotó con la medición de 20 fotos.
+const MODELO_GEMINI = 'gemini-3.8-flash';
 const URL_GEMINI = `https://generativelanguage.googleapis.com/v1beta/models/${MODELO_GEMINI}:generateContent`;
 
 const BUCKET = 'etiquetas';
