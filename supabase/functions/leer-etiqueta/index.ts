@@ -220,7 +220,15 @@ async function intentoGemini(modelo: string, llave: string, mime: string, base64
     throw new ErrorSinCupo();
   }
   if (res.status === 503 || res.status === 500) {
-    console.error('[leer-etiqueta] gemini: estado', res.status, modelo);
+    // Solo el estado y el mensaje de error de Google (no repite datos de la petición).
+    const detalle = await res.json().catch(() => null);
+    console.error(
+      '[leer-etiqueta] gemini: estado',
+      res.status,
+      modelo,
+      String(detalle?.error?.status ?? ''),
+      String(detalle?.error?.message ?? '').slice(0, 200),
+    );
     throw new ErrorReintentable();
   }
   if (!res.ok) {
