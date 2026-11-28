@@ -52,6 +52,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ea8068e5-10c1-4449-982e-04b7b185684a"
+      }
+    },
+    "owner": "camilahdez"
   }
 }
