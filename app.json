@@ -7,18 +7,13 @@
     "icon": "./assets/icon.png",
     "scheme": "mercapp",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#E6F4EC"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mercapp.app"
     },
     "android": {
       "package": "com.mercapp.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4EC",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -35,7 +30,25 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "MercApp usa tus fotos para leer el precio de una etiqueta que ya tomaste.",
+          "cameraPermission": "MercApp usa la cámara para tomar la foto de la etiqueta de precio y leerla por ti.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#E6F4EC"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
