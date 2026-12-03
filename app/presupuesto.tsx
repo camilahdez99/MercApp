@@ -7,6 +7,7 @@ import { Button, Field, Screen } from '@/components/ui';
 import { actualizarPresupuesto } from '@/hooks/useEstadisticas';
 import { parsearPresupuesto, presupuestoATexto } from '@/lib/estadisticas';
 import { formatearPrecio } from '@/lib/formato';
+import { validarPresupuesto } from '@/lib/validacion';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -48,6 +49,11 @@ export default function Presupuesto() {
       setError(p.error);
       return;
     }
+    const errRango = p.valor === null ? null : validarPresupuesto(p.valor);
+    if (errRango) {
+      setError(errRango);
+      return;
+    }
     setError(null);
     void guardar(p.valor);
   }
@@ -73,6 +79,7 @@ export default function Presupuesto() {
               }}
               placeholder="Ej. 450.000"
               keyboardType="number-pad"
+              maxLength={14}
               inputMode="numeric"
               error={error}
               editable={ocupado === null}

@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { TIPOS_TIENDA } from '@/components/tiendas/tipos';
 import { Button, Field } from '@/components/ui';
 import type { Resultado } from '@/lib/errores';
+import { LIMITES, validarTexto } from '@/lib/validacion';
 import { colors } from '@/theme/colors';
 import type { DatosTienda, Tienda } from '@/types/dominio';
 
@@ -50,16 +51,21 @@ export function FormularioTienda({ inicial, textoBoton, onGuardar }: Props) {
   const [favorita, setFavorita] = useState(inicial?.favorita ?? false);
   const [activa, setActiva] = useState(inicial?.activa ?? true);
   const [errorNombre, setErrorNombre] = useState<string | null>(null);
+  const [errorDireccion, setErrorDireccion] = useState<string | null>(null);
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
   async function guardar() {
     const limpio = nombre.trim();
-    if (!limpio) {
-      setErrorNombre('Ponle un nombre a la tienda.');
+    const errNombre = validarTexto(limpio, { campo: 'el nombre de la tienda', max: LIMITES.nombreTienda, obligatorio: true });
+    const errDir = validarTexto(direccion, { campo: 'la dirección', max: LIMITES.direccion });
+    if (errNombre || errDir) {
+      setErrorNombre(errNombre);
+      setErrorDireccion(errDir);
       return;
     }
     setErrorNombre(null);
+    setErrorDireccion(null);
     setErrorGeneral(null);
     setGuardando(true);
     const r = await onGuardar({
@@ -84,7 +90,7 @@ export function FormularioTienda({ inicial, textoBoton, onGuardar }: Props) {
           if (errorNombre) setErrorNombre(null);
         }}
         error={errorNombre}
-        maxLength={80}
+        maxLength={LIMITES.nombreTienda}
         autoCapitalize="words"
       />
 
@@ -118,7 +124,8 @@ export function FormularioTienda({ inicial, textoBoton, onGuardar }: Props) {
         placeholder="Ej: Cra 15 # 80-20, Chapinero"
         value={direccion}
         onChangeText={setDireccion}
-        maxLength={160}
+        error={errorDireccion}
+        maxLength={LIMITES.direccion}
       />
 
       <Interruptor

@@ -16,6 +16,7 @@ import {
   type ErroresPromo,
   type TipoPromo,
 } from '@/lib/promociones';
+import { LIMITES } from '@/lib/validacion';
 import { useToast } from '@/providers/ToastProvider';
 import type { Producto, Tienda } from '@/types/dominio';
 
@@ -176,7 +177,8 @@ export function FormularioPromocion({ tiendas, tiendaInicialId, productoInicial,
           value={descripcion}
           onChangeText={setDescripcion}
           placeholder="Ej. Solo con tarjeta de la tienda"
-          maxLength={120}
+          maxLength={LIMITES.descripcionPromo}
+          error={errores.descripcion}
         />
 
         {errorGeneral ? <Text className="font-normal text-sm text-error">{errorGeneral}</Text> : null}

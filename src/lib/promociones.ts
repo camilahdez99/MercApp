@@ -1,6 +1,7 @@
 // Lógica pura de promociones: texto, fechas y validación del formulario.
 // Los CHECK de la tabla `promociones` (scripts/02_tablas.sql) se respetan tal cual.
 import { formatearPrecio } from '@/lib/formato';
+import { LIMITES, parsearNumero, validarPromocion, validarTexto } from '@/lib/validacion';
 
 export type TipoPromo = '2x1' | 'descuento_pct' | 'precio_fijo' | 'n_por_valor';
 
@@ -79,15 +80,12 @@ export type DatosPromo = {
 };
 
 export type ErroresPromo = Partial<
-  Record<'tienda' | 'producto' | 'tipo' | 'valor' | 'cantidad' | 'inicio' | 'fin', string>
+  Record<'tienda' | 'producto' | 'tipo' | 'valor' | 'cantidad' | 'inicio' | 'fin' | 'descripcion', string>
 >;
 
 /** "15" -> 15 · "4.500" -> 4500 · "12,5" -> 12.5 · inválido -> null. El punto es de miles. */
 export function leerNumero(texto: string): number | null {
-  const limpio = texto.trim().replace(/\./g, '').replace(',', '.');
-  if (!/^\d+(\.\d{1,2})?$/.test(limpio)) return null;
-  const n = Number(limpio);
-  return Number.isFinite(n) ? n : null;
+  return parsearNumero(texto);
 }
 
 export function validarPromo(
@@ -115,6 +113,20 @@ export function validarPromo(
     if (c === null || c < 2) errores.cantidad = 'Escribe cuántas unidades hay que llevar (2 o más).';
     else cantidad = c;
   }
+
+  if (!errores.valor && !errores.cantidad && e.tipo) {
+    const msg = validarPromocion({
+      tipo: e.tipo,
+      valor,
+      cantidad_requerida: cantidad,
+      inicio: '0000-01-01',
+      fin: '9999-12-31',
+    });
+    if (msg) errores[e.tipo === 'n_por_valor' && cantidad === null ? 'cantidad' : 'valor'] = msg;
+  }
+
+  const errDesc = validarTexto(e.descripcion, { campo: 'el detalle', max: LIMITES.descripcionPromo });
+  if (errDesc) errores.descripcion = errDesc;
 
   const inicio = dmaAIso(e.inicio);
   const fin = dmaAIso(e.fin);

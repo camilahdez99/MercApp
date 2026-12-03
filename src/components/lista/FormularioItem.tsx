@@ -13,6 +13,7 @@ import { Button, Field } from '@/components/ui';
 import type { DatosItemLista, ItemLista } from '@/hooks/useLista';
 import { useProductos } from '@/hooks/useProductos';
 import type { Resultado } from '@/lib/errores';
+import { validarCantidadLista } from '@/lib/validacion';
 import type { Unidad } from '@/types/database.types';
 import type { Grupo } from '@/types/dominio';
 
@@ -73,6 +74,8 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
     if (texto) {
       const leida = leerCantidad(texto);
       if (leida === null) return setErrorCantidad('Escribe una cantidad mayor que cero, por ejemplo 2 o 1,5.');
+      const errLista = validarCantidadLista(leida);
+      if (errLista) return setErrorCantidad(errLista);
       valor = leida;
     } else if (unidad) {
       return setErrorCantidad(`Escribe cuántos ${unidad} necesitas, o quita la unidad.`);
@@ -115,6 +118,7 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
           }}
           placeholder="Ej. 2"
           keyboardType="decimal-pad"
+          maxLength={10}
           error={errorCantidad}
         />
         <Text className="font-normal text-xs text-ink-muted">Si la dejas vacía, contamos 1 empaque.</Text>

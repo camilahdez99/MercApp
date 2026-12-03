@@ -18,6 +18,7 @@ import { useToast } from '@/providers/ToastProvider';
 import type { TipoMedida, Unidad } from '@/types/database.types';
 import type { Grupo, Producto } from '@/types/dominio';
 import type { LecturaEtiqueta, ProductoSugerido } from '../../../supabase/functions/_shared/etiqueta';
+import { LIMITES, validarCantidadProducto, validarTexto } from '@/lib/validacion';
 
 type Props = {
   valor: Producto | null;
@@ -60,9 +61,14 @@ export function ProductoDesdeFoto({ valor, onChange, error, lectura, sugeridos }
 
   async function crear() {
     const cant = leerCantidad(cantidad);
-    if (!nombre.trim()) return setErrorCrear('Ponle un nombre al producto.');
+    const errNombre = validarTexto(nombre, { campo: 'el nombre del producto', max: LIMITES.nombreProducto, obligatorio: true });
+    if (errNombre) return setErrorCrear(errNombre);
+    const errMarca = validarTexto(marca, { campo: 'la marca', max: LIMITES.marca });
+    if (errMarca) return setErrorCrear(errMarca);
     if (!grupoId || !tipo) return setErrorCrear('Elige un grupo o crea uno nuevo.');
     if (cant === null) return setErrorCrear('Escribe una cantidad mayor que cero.');
+    const errCant = validarCantidadProducto(cant);
+    if (errCant) return setErrorCrear(errCant);
     if (!unidad) return setErrorCrear('Elige la unidad.');
     if (!hogarActivo?.id) return setErrorCrear('Primero elige un hogar.');
     setGuardando(true);
@@ -115,14 +121,15 @@ export function ProductoDesdeFoto({ valor, onChange, error, lectura, sugeridos }
       {creando ? (
         <View className="gap-3 rounded-2xl border-2 border-border bg-surface p-4">
           <Text className="text-base font-semibold text-ink">Producto nuevo</Text>
-          <Field label="Nombre" value={nombre} onChangeText={setNombre} placeholder="Ej. Arroz Diana" />
-          <Field label="Marca (opcional)" value={marca} onChangeText={setMarca} placeholder="Ej. Diana" />
+          <Field label="Nombre" value={nombre} onChangeText={setNombre} placeholder="Ej. Arroz Diana" maxLength={LIMITES.nombreProducto} />
+          <Field label="Marca (opcional)" value={marca} onChangeText={setMarca} placeholder="Ej. Diana" maxLength={LIMITES.marca} />
           <SelectorGrupo valorId={grupoId} onChange={elegirGrupo} />
           <Field
             label="Cantidad"
             value={cantidad}
             onChangeText={setCantidad}
             placeholder="Ej. 500"
+            maxLength={12}
             keyboardType="decimal-pad"
           />
           <View className="gap-1.5">

@@ -28,6 +28,7 @@ import { formatearPrecio } from '@/lib/formato';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
+import { LIMITES } from '@/lib/validacion';
 
 const SIN_TIENDA = 'sin-tienda';
 
@@ -246,6 +247,7 @@ export default function TerminarCompra() {
                         <Field
                           label="Unidades"
                           keyboardType="number-pad"
+                          maxLength={String(LIMITES.unidadesMax).length}
                           value={ed.unidades ?? String(item.unidades_a_comprar ?? 1)}
                           onChangeText={(t) => editar(item.id, { unidades: t })}
                         />
@@ -256,6 +258,7 @@ export default function TerminarCompra() {
                           keyboardType="decimal-pad"
                           value={ed.precio ?? (fila.precioUnitario !== null ? numeroATexto(fila.precioUnitario) : '')}
                           placeholder="$"
+                          maxLength={14}
                           onChangeText={(t) => editar(item.id, { precio: t })}
                         />
                       </View>

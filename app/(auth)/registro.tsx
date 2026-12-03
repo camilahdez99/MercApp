@@ -5,6 +5,7 @@ import { Link, Stack, useRouter } from 'expo-router';
 import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
 import { Button, Field } from '@/components/ui';
 import { mensajeError } from '@/lib/errores';
+import { LIMITES, validarContrasenaNueva, validarCorreo, validarTexto } from '@/lib/validacion';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -24,9 +25,11 @@ export default function Registro() {
 
   async function registrar() {
     setError(null);
-    if (!nombre.trim()) return fallar('Escribe tu nombre.');
-    if (!email.trim()) return fallar('Escribe tu correo.');
-    if (password.length < 6) return fallar('La contraseña debe tener al menos 6 caracteres.');
+    const msgForm =
+      validarTexto(nombre, { campo: 'tu nombre', max: LIMITES.nombrePersona, obligatorio: true }) ??
+      validarCorreo(email) ??
+      validarContrasenaNueva(password);
+    if (msgForm) return fallar(msgForm);
 
     setCargando(true);
     const { data, error } = await supabase.auth.signUp({
@@ -74,7 +77,13 @@ export default function Registro() {
       <Stack.Screen options={{ headerShown: false }} />
       <View className="flex-1 px-6 pt-7">
         <View className="gap-4">
-          <Field label="Nombre" value={nombre} onChangeText={setNombre} placeholder="Tu nombre" />
+          <Field
+            label="Nombre"
+            value={nombre}
+            onChangeText={setNombre}
+            placeholder="Tu nombre"
+            maxLength={LIMITES.nombrePersona}
+          />
           <Field
             label="Correo"
             value={email}
@@ -83,15 +92,18 @@ export default function Registro() {
             keyboardType="email-address"
             autoComplete="email"
             placeholder="tucorreo@ejemplo.com"
+            maxLength={LIMITES.correo}
           />
           <Field
             label="Contraseña"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres"
+            maxLength={LIMITES.contrasenaMax}
             error={error}
           />
+          <Text className="font-normal -mt-2 text-xs text-ink-muted">Mínimo 8 caracteres, con letras y números.</Text>
           <Button title="Crear cuenta" onPress={registrar} loading={cargando} />
         </View>
 
