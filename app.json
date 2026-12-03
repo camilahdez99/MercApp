@@ -2,7 +2,7 @@
   "expo": {
     "name": "MercApp",
     "slug": "mercapp",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "mercapp",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.mercapp.app",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4EC",
         "foregroundImage": "./assets/android-icon-foreground.png",
