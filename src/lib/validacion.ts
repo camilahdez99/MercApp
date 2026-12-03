@@ -22,7 +22,7 @@ export const LIMITES = {
   cantidadProductoMax: 100_000,
   cantidadListaMax: 10_000,
   unidadesMax: 999,
-  presupuestoMax: 10_000_000_000,
+  presupuestoMax: 1_000_000_000,
   umbralPctMax: 100,
   codigoInvitacion: 6,
 } as const;
@@ -109,6 +109,7 @@ function validarNumeroEnRango(
   opts: { campo: string; max: number; entero?: boolean; mensajeMax: string }
 ): string | null {
   if (typeof texto !== 'number' && !(texto ?? '').trim()) return `Escribe ${opts.campo}.`;
+  if (typeof texto === 'string' && /^\s*-/.test(texto)) return `${capitalizar(opts.campo)} debe ser mayor que cero.`;
   const n = typeof texto === 'number' ? (Number.isFinite(texto) ? texto : null) : parsearNumero(texto);
   if (n === null) return `${capitalizar(opts.campo)} debe ser un número, por ejemplo 4.500.`;
   if (opts.entero && !Number.isInteger(n)) return `${capitalizar(opts.campo)} debe ser un número entero.`;

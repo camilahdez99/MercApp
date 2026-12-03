@@ -1,3 +1,4 @@
+import { leerCantidad } from '@/components/productos/unidades';
 import { describe, expect, it } from 'vitest';
 
 import { DIGITOS_CODIGO } from '@/lib/codigo';
@@ -44,7 +45,7 @@ describe('LIMITES (deben coincidir con las restricciones de la base de datos)', 
       cantidadProductoMax: 100_000,
       cantidadListaMax: 10_000,
       unidadesMax: 999,
-      presupuestoMax: 10_000_000_000,
+      presupuestoMax: 1_000_000_000,
       umbralPctMax: 100,
     });
   });
@@ -399,13 +400,13 @@ describe('validarUnidades (entero 1 a 999)', () => {
 });
 
 describe('validarPresupuesto', () => {
-  it('acepta 450.000 y el máximo (10.000.000.000)', () => {
+  it('acepta 450.000 y el máximo (1.000.000.000)', () => {
     expect(validarPresupuesto('450.000')).toBeNull();
-    expect(validarPresupuesto('10.000.000.000')).toBeNull();
+    expect(validarPresupuesto('1.000.000.000')).toBeNull();
     expect(validarPresupuesto(450000)).toBeNull();
   });
-  it('rechaza 10.000.000.001, 0, vacío y negativos', () => {
-    expect(validarPresupuesto('10.000.000.001')).toMatch(/demasiado alto/);
+  it('rechaza 1.000.000.001, 0, vacío y negativos', () => {
+    expect(validarPresupuesto('1.000.000.001')).toMatch(/demasiado alto/);
     expect(validarPresupuesto('0')).not.toBeNull();
     expect(validarPresupuesto('')).not.toBeNull();
     expect(validarPresupuesto('-450.000')).not.toBeNull();
@@ -574,5 +575,29 @@ describe('validarPromocion', () => {
       expect(f('', '2026-12-01')).not.toBeNull();
       expect(f('2026-12-01', '')).not.toBeNull();
     });
+  });
+});
+
+describe('Cantidades negativas o en cero (ej. leche, cantidad -2)', () => {
+  it.each(['-2', ' -2', '-0,5', '-1.000', '0', '0,0', '00'])('producto: rechaza %j', (t) => {
+    expect(validarCantidadProducto(t)).not.toBeNull();
+  });
+  it.each([-2, 0, -0.5, Number.NaN, Number.NEGATIVE_INFINITY])('producto: rechaza el número %s', (n) => {
+    expect(validarCantidadProducto(n)).not.toBeNull();
+  });
+  it.each(['-2', '0', '0,0'])('lista: rechaza %j', (t) => {
+    expect(validarCantidadLista(t)).not.toBeNull();
+  });
+  it.each(['-1', '0', '-999'])('unidades: rechaza %j', (t) => {
+    expect(validarUnidades(t)).not.toBeNull();
+  });
+  it('un negativo explica que debe ser mayor que cero', () => {
+    expect(validarCantidadProducto('-2')).toMatch(/mayor que cero/);
+    expect(validarCantidadLista('-2')).toMatch(/mayor que cero/);
+    expect(validarUnidades('-1')).toMatch(/mayor que cero/);
+  });
+  it('el lector de cantidades del formulario devuelve null con negativos y cero', () => {
+    for (const t of ['-2', '0', '0,0', '-0,5', '- 2']) expect(leerCantidad(t)).toBeNull();
+    expect(leerCantidad('2')).toBe(2);
   });
 });

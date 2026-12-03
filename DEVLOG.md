@@ -3,6 +3,21 @@
 Historial de sesiones de trabajo. Una entrada por sesión, la más reciente arriba.
 Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, decisiones/bloqueos.
 
+## 2026-12-02 — Pruebas de robustez y validación de datos (semana 8)
+
+- **Validación en la app:** `src/lib/validacion.ts` concentra los límites (`LIMITES`) y los validadores. Todos los formularios tienen `maxLength` y validan antes de enviar.
+  - Contraseña nueva: 8 a 72 caracteres, con letras y números. Login: solo no vacía y máximo 72 bytes.
+  - Cantidades negativas o en cero: rechazadas con el mensaje "debe ser mayor que cero".
+- **Límites en la base:** migración `20261202000000_limites_de_datos.sql`, aplicada.
+  - Reglas CHECK de largo y sin caracteres de control en todos los textos.
+  - Topes de precio ($100 millones), cantidades, unidades (999), presupuesto ($1.000 millones) y umbral (100 %).
+  - Los datos existentes ya cumplían. Los avisos de seguridad no cambian.
+- **Pruebas:**
+  - `npm test`: 346 de 346.
+  - `scripts/97_pruebas_robustez.sql`: 29/49 antes de la migración y 55/55 después.
+  - El detalle para el asesor está en `docs/PRUEBAS.md`.
+- **Pendiente de la usuaria:** subir a 8 el mínimo de contraseña en Supabase Auth (Providers → Email). Activar "Leaked password protection" es opcional.
+
 ## 2026-11-23 — Cierre de semanas 6 y 7
 **Entregable:** medición del acierto de la IA con fotos reales y semana 7 completa (promociones, alertas, lista compartida, terminar compra, presupuesto y estadísticas).
 **Estado:** semanas 6 y 7 cerradas con sus criterios de salida comprobados en vivo. Siguen una semana atrasadas respecto al cronograma.
