@@ -131,7 +131,6 @@ export function ProductoDesdeFoto({ valor, onChange, error, lectura, sugeridos }
             value={cantidad}
             onChangeText={(t) => setCantidad(filtrarCantidad(t))}
             placeholder="Ej. 500"
-            maxLength={LIMITES.cantidadCaracteres}
             keyboardType="decimal-pad"
           />
           <View className="gap-1.5">

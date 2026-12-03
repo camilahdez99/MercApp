@@ -247,7 +247,6 @@ export default function TerminarCompra() {
                         <Field
                           label="Unidades"
                           keyboardType="number-pad"
-                          maxLength={LIMITES.cantidadCaracteres}
                           value={ed.unidades ?? String(item.unidades_a_comprar ?? 1)}
                           onChangeText={(t) => editar(item.id, { unidades: filtrarCantidad(t, { decimales: false }) })}
                         />

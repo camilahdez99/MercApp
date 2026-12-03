@@ -118,7 +118,6 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
           }}
           placeholder="Ej. 2"
           keyboardType="decimal-pad"
-          maxLength={LIMITES.cantidadCaracteres}
           error={errorCantidad}
         />
         <Text className="font-normal text-xs text-ink-muted">Si la dejas vacía, contamos 1 empaque.</Text>

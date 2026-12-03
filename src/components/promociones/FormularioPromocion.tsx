@@ -126,7 +126,6 @@ export function FormularioPromocion({ tiendas, tiendaInicialId, productoInicial,
             onChangeText={(t) => setCantidad(filtrarCantidad(t, { decimales: false }))}
             placeholder="Ej. 3"
             keyboardType="number-pad"
-            maxLength={LIMITES.cantidadCaracteres}
             error={errores.cantidad}
           />
         ) : null}

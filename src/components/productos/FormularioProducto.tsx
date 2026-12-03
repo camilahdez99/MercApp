@@ -138,7 +138,6 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
             onChangeText={(t) => setCantidad(filtrarCantidad(t))}
             placeholder="Ej. 500"
             keyboardType="decimal-pad"
-            maxLength={LIMITES.cantidadCaracteres}
             error={errores.cantidad}
           />
           <View className="gap-1.5">
