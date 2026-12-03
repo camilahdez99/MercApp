@@ -133,6 +133,7 @@ export function FormularioPrecio({
             onChangeText={(t) => setFecha(formatearEntradaFecha(t))}
             placeholder="día/mes/año. Si la dejas vacía, usamos hoy"
             keyboardType="number-pad"
+            maxLength={10}
             error={errores.fecha}
           />
         </CampoConfianza>

@@ -13,7 +13,7 @@ import { Button, Field } from '@/components/ui';
 import type { DatosItemLista, ItemLista } from '@/hooks/useLista';
 import { useProductos } from '@/hooks/useProductos';
 import type { Resultado } from '@/lib/errores';
-import { validarCantidadLista } from '@/lib/validacion';
+import { filtrarCantidad, LIMITES, validarCantidadLista } from '@/lib/validacion';
 import type { Unidad } from '@/types/database.types';
 import type { Grupo } from '@/types/dominio';
 
@@ -113,12 +113,12 @@ export function FormularioItem({ inicial, valoresIniciales, existentes, textoBot
           label="Cantidad (opcional)"
           value={cantidad}
           onChangeText={(t) => {
-            setCantidad(t);
+            setCantidad(filtrarCantidad(t));
             setErrorCantidad(null);
           }}
           placeholder="Ej. 2"
           keyboardType="decimal-pad"
-          maxLength={10}
+          maxLength={LIMITES.cantidadCaracteres}
           error={errorCantidad}
         />
         <Text className="font-normal text-xs text-ink-muted">Si la dejas vacía, contamos 1 empaque.</Text>

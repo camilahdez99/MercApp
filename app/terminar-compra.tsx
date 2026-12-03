@@ -28,7 +28,7 @@ import { formatearPrecio } from '@/lib/formato';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
-import { LIMITES } from '@/lib/validacion';
+import { filtrarCantidad, LIMITES } from '@/lib/validacion';
 
 const SIN_TIENDA = 'sin-tienda';
 
@@ -247,9 +247,9 @@ export default function TerminarCompra() {
                         <Field
                           label="Unidades"
                           keyboardType="number-pad"
-                          maxLength={String(LIMITES.unidadesMax).length}
+                          maxLength={LIMITES.cantidadCaracteres}
                           value={ed.unidades ?? String(item.unidades_a_comprar ?? 1)}
-                          onChangeText={(t) => editar(item.id, { unidades: t })}
+                          onChangeText={(t) => editar(item.id, { unidades: filtrarCantidad(t, { decimales: false }) })}
                         />
                       </View>
                       <View className="flex-[1.4]">
@@ -259,7 +259,7 @@ export default function TerminarCompra() {
                           value={ed.precio ?? (fila.precioUnitario !== null ? numeroATexto(fila.precioUnitario) : '')}
                           placeholder="$"
                           maxLength={14}
-                          onChangeText={(t) => editar(item.id, { precio: t })}
+                          onChangeText={(t) => editar(item.id, { precio: t.replace(/[^\d.,]/g, '') })}
                         />
                       </View>
                     </View>
@@ -268,7 +268,8 @@ export default function TerminarCompra() {
                       keyboardType="decimal-pad"
                       value={ed.subtotal ?? (fila.subtotal !== null ? numeroATexto(fila.subtotal) : '')}
                       placeholder="$"
-                      onChangeText={(t) => editar(item.id, { subtotal: t })}
+                      maxLength={14}
+                      onChangeText={(t) => editar(item.id, { subtotal: t.replace(/[^\d.,]/g, '') })}
                     />
                     {fila.promocionId && ed.subtotal === undefined && ed.unidades === undefined && ed.precio === undefined ? (
                       <Text className="font-normal text-xs text-ink-muted">El subtotal ya trae la promoción.</Text>

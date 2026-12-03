@@ -7,7 +7,7 @@ import { esTipoMedida, esUnidad, leerCantidad, UNIDADES_POR_TIPO } from '@/compo
 import { Button, Field } from '@/components/ui';
 import { useCategorias } from '@/hooks/useGrupos';
 import type { Resultado } from '@/lib/errores';
-import { LIMITES, validarCantidadProducto, validarTexto } from '@/lib/validacion';
+import { filtrarCantidad, LIMITES, validarCantidadProducto, validarTexto } from '@/lib/validacion';
 import { useToast } from '@/providers/ToastProvider';
 import type { TipoMedida, Unidad } from '@/types/database.types';
 import type { DatosProducto, Grupo } from '@/types/dominio';
@@ -135,10 +135,10 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
           <Field
             label="Cantidad"
             value={cantidad}
-            onChangeText={setCantidad}
+            onChangeText={(t) => setCantidad(filtrarCantidad(t))}
             placeholder="Ej. 500"
             keyboardType="decimal-pad"
-            maxLength={12}
+            maxLength={LIMITES.cantidadCaracteres}
             error={errores.cantidad}
           />
           <View className="gap-1.5">

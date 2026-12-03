@@ -16,7 +16,7 @@ import {
   type ErroresPromo,
   type TipoPromo,
 } from '@/lib/promociones';
-import { LIMITES } from '@/lib/validacion';
+import { filtrarCantidad, LIMITES } from '@/lib/validacion';
 import { useToast } from '@/providers/ToastProvider';
 import type { Producto, Tienda } from '@/types/dominio';
 
@@ -123,9 +123,10 @@ export function FormularioPromocion({ tiendas, tiendaInicialId, productoInicial,
           <Field
             label="¿Cuántas unidades hay que llevar?"
             value={cantidad}
-            onChangeText={(t) => setCantidad(t.replace(/\D/g, '').slice(0, 3))}
+            onChangeText={(t) => setCantidad(filtrarCantidad(t, { decimales: false }))}
             placeholder="Ej. 3"
             keyboardType="number-pad"
+            maxLength={LIMITES.cantidadCaracteres}
             error={errores.cantidad}
           />
         ) : null}
@@ -136,6 +137,7 @@ export function FormularioPromocion({ tiendas, tiendaInicialId, productoInicial,
             onChangeText={(t) => setValor(t.replace(/[^\d,]/g, '').slice(0, 5))}
             placeholder="Ej. 15"
             keyboardType="decimal-pad"
+            maxLength={5}
             error={errores.valor}
           />
         ) : null}
@@ -146,6 +148,7 @@ export function FormularioPromocion({ tiendas, tiendaInicialId, productoInicial,
             onChangeText={(t) => setValor(formatearEntradaPrecio(t))}
             placeholder="Ej. 4.500"
             keyboardType="decimal-pad"
+            maxLength={14}
             error={errores.valor}
           />
         ) : null}
@@ -159,6 +162,7 @@ export function FormularioPromocion({ tiendas, tiendaInicialId, productoInicial,
           }}
           placeholder="día/mes/año"
           keyboardType="number-pad"
+          maxLength={10}
           error={errores.inicio}
         />
         <Field
@@ -170,6 +174,7 @@ export function FormularioPromocion({ tiendas, tiendaInicialId, productoInicial,
           }}
           placeholder="día/mes/año"
           keyboardType="number-pad"
+          maxLength={10}
           error={errores.fin}
         />
         <Field

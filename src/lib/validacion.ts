@@ -19,8 +19,9 @@ export const LIMITES = {
   codigoBarrasMin: 8,
   codigoBarrasMax: 14,
   precioMax: 100_000_000, // pesos
-  cantidadProductoMax: 100_000,
-  cantidadListaMax: 10_000,
+  cantidadCaracteres: 3, // campos de cantidad: máximo 3 caracteres (hasta 999)
+  cantidadProductoMax: 999,
+  cantidadListaMax: 999,
   unidadesMax: 999,
   presupuestoMax: 1_000_000_000,
   umbralPctMax: 100,
@@ -229,4 +230,33 @@ export function validarPromocion(p: EntradaPromocion): string | null {
   if (!p.inicio || !p.fin) return 'Escribe las fechas de inicio y fin.';
   if (p.fin < p.inicio) return 'La promoción no puede terminar antes de empezar.';
   return null;
+}
+
+/**
+ * Limpia lo que se escribe en un campo de cantidad mientras se teclea:
+ * quita letras, signos y el "-", deja una sola coma decimal (el punto se toma
+ * como coma) y corta a LIMITES.cantidadCaracteres. Con `decimales: false`,
+ * solo dígitos (unidades enteras).
+ */
+export function filtrarCantidad(texto: string, opts: { decimales?: boolean } = {}): string {
+  const decimales = opts.decimales ?? true;
+  let t = (texto ?? '').replace(/\./g, ',');
+  t = decimales ? t.replace(/[^\d,]/g, '') : t.replace(/\D/g, '');
+  const coma = t.indexOf(',');
+  if (coma !== -1) t = t.slice(0, coma + 1) + t.slice(coma + 1).replace(/,/g, '');
+  return t.slice(0, LIMITES.cantidadCaracteres);
+}
+
+/**
+ * Para que una cantidad leída (p. ej. por la IA) quepa en 3 caracteres:
+ * 1000 g pasa a 1 kg y 1500 ml a 1,5 l.
+ */
+export function ajustarCantidadEmpaque<U extends string>(
+  cantidad: number,
+  unidad: U | null
+): { cantidad: number; unidad: U | 'kg' | 'l' | null } {
+  if (cantidad >= 1000 && (unidad === 'g' || unidad === 'ml')) {
+    return { cantidad: cantidad / 1000, unidad: unidad === 'g' ? 'kg' : 'l' };
+  }
+  return { cantidad, unidad };
 }

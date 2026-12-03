@@ -18,7 +18,7 @@ import { useToast } from '@/providers/ToastProvider';
 import type { TipoMedida, Unidad } from '@/types/database.types';
 import type { Grupo, Producto } from '@/types/dominio';
 import type { LecturaEtiqueta, ProductoSugerido } from '../../../supabase/functions/_shared/etiqueta';
-import { LIMITES, validarCantidadProducto, validarTexto } from '@/lib/validacion';
+import { ajustarCantidadEmpaque, filtrarCantidad, LIMITES, validarCantidadProducto, validarTexto } from '@/lib/validacion';
 
 type Props = {
   valor: Producto | null;
@@ -37,8 +37,10 @@ export function ProductoDesdeFoto({ valor, onChange, error, lectura, sugeridos }
 
   const [nombre, setNombre] = useState(lectura.nombre ?? '');
   const [marca, setMarca] = useState(lectura.marca ?? '');
-  const [cantidad, setCantidad] = useState(lectura.cantidad ? String(lectura.cantidad).replace('.', ',') : '');
-  const [unidad, setUnidad] = useState<Unidad | null>(lectura.unidad && esUnidad(lectura.unidad) ? lectura.unidad : null);
+  // 1000 g o 1000 ml leídos en la etiqueta pasan a 1 kg / 1 l para caber en 3 caracteres.
+  const leida = ajustarCantidadEmpaque(lectura.cantidad ?? 0, lectura.unidad && esUnidad(lectura.unidad) ? lectura.unidad : null);
+  const [cantidad, setCantidad] = useState(lectura.cantidad ? filtrarCantidad(String(leida.cantidad)) : '');
+  const [unidad, setUnidad] = useState<Unidad | null>(leida.unidad);
   const [grupoId, setGrupoId] = useState<string | null>(null);
   const [tipo, setTipo] = useState<TipoMedida | null>(null);
   const [errorCrear, setErrorCrear] = useState<string | null>(null);
@@ -127,9 +129,9 @@ export function ProductoDesdeFoto({ valor, onChange, error, lectura, sugeridos }
           <Field
             label="Cantidad"
             value={cantidad}
-            onChangeText={setCantidad}
+            onChangeText={(t) => setCantidad(filtrarCantidad(t))}
             placeholder="Ej. 500"
-            maxLength={12}
+            maxLength={LIMITES.cantidadCaracteres}
             keyboardType="decimal-pad"
           />
           <View className="gap-1.5">

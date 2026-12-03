@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { DIGITOS_CODIGO } from '@/lib/codigo';
 import {
+  ajustarCantidadEmpaque,
+  filtrarCantidad,
   LIMITES,
   normalizarCodigoInvitacion,
   parsearNumero,
@@ -42,8 +44,9 @@ describe('LIMITES (deben coincidir con las restricciones de la base de datos)', 
       codigoBarrasMin: 8,
       codigoBarrasMax: 14,
       precioMax: 100_000_000,
-      cantidadProductoMax: 100_000,
-      cantidadListaMax: 10_000,
+      cantidadCaracteres: 3,
+      cantidadProductoMax: 999,
+      cantidadListaMax: 999,
       unidadesMax: 999,
       presupuestoMax: 1_000_000_000,
       umbralPctMax: 100,
@@ -359,10 +362,10 @@ describe('validarCantidadProducto', () => {
     expect(validarCantidadProducto('1')).toBeNull();
     expect(validarCantidadProducto('500')).toBeNull();
     expect(validarCantidadProducto('1,5')).toBeNull();
-    expect(validarCantidadProducto('100.000')).toBeNull();
+    expect(validarCantidadProducto('999')).toBeNull();
   });
-  it('rechaza 100.001, 0, vacío y letras', () => {
-    expect(validarCantidadProducto('100.001')).toMatch(/demasiado alta/);
+  it('rechaza 1.000, 0, vacío y letras', () => {
+    expect(validarCantidadProducto('1.000')).toMatch(/demasiado alta/);
     expect(validarCantidadProducto('0')).not.toBeNull();
     expect(validarCantidadProducto('')).not.toBeNull();
     expect(validarCantidadProducto('mucho')).not.toBeNull();
@@ -370,13 +373,13 @@ describe('validarCantidadProducto', () => {
 });
 
 describe('validarCantidadLista', () => {
-  it('acepta hasta 10.000', () => {
-    expect(validarCantidadLista('10.000')).toBeNull();
+  it('acepta hasta 999', () => {
+    expect(validarCantidadLista('999')).toBeNull();
     expect(validarCantidadLista('2')).toBeNull();
     expect(validarCantidadLista(1.5)).toBeNull();
   });
-  it('rechaza 10.001, 0 y negativos', () => {
-    expect(validarCantidadLista('10.001')).not.toBeNull();
+  it('rechaza 1000, 0 y negativos', () => {
+    expect(validarCantidadLista('1000')).not.toBeNull();
     expect(validarCantidadLista('0')).not.toBeNull();
     expect(validarCantidadLista('-1')).not.toBeNull();
   });
@@ -599,5 +602,46 @@ describe('Cantidades negativas o en cero (ej. leche, cantidad -2)', () => {
   it('el lector de cantidades del formulario devuelve null con negativos y cero', () => {
     for (const t of ['-2', '0', '0,0', '-0,5', '- 2']) expect(leerCantidad(t)).toBeNull();
     expect(leerCantidad('2')).toBe(2);
+  });
+});
+
+describe('Campos de cantidad: sin letras y máximo 3 caracteres', () => {
+  it.each([
+    ['2', '2'],
+    ['abc', ''],
+    ['2 kilos', '2'],
+    ['-2', '2'],
+    ['1e9', '19'],
+    ['99999999', '999'],
+    ['1,5', '1,5'],
+    ['1.5', '1,5'],
+    ['1,,5', '1,5'],
+    ['1,2,3', '1,2'],
+    ['<script>', ''],
+    ["'; DROP", ''],
+    ['🍎3', '3'],
+  ])('%j queda %j', (entrada, esperado) => {
+    expect(filtrarCantidad(entrada)).toBe(esperado);
+  });
+  it('unidades enteras: sin coma', () => {
+    expect(filtrarCantidad('2,5', { decimales: false })).toBe('25');
+    expect(filtrarCantidad('1000', { decimales: false })).toBe('100');
+    expect(filtrarCantidad('dos', { decimales: false })).toBe('');
+  });
+  it('nunca pasa de 3 caracteres, así que nunca supera 999', () => {
+    for (const t of ['123456', '9'.repeat(50), '12,345']) {
+      expect(filtrarCantidad(t).length).toBeLessThanOrEqual(3);
+    }
+  });
+});
+
+describe('Cantidad leída por la IA que no cabe en 3 caracteres', () => {
+  it('1000 g pasa a 1 kg y 1500 ml a 1,5 l', () => {
+    expect(ajustarCantidadEmpaque(1000, 'g')).toEqual({ cantidad: 1, unidad: 'kg' });
+    expect(ajustarCantidadEmpaque(1500, 'ml')).toEqual({ cantidad: 1.5, unidad: 'l' });
+  });
+  it('lo que ya cabe no cambia', () => {
+    expect(ajustarCantidadEmpaque(500, 'g')).toEqual({ cantidad: 500, unidad: 'g' });
+    expect(ajustarCantidadEmpaque(12, 'und')).toEqual({ cantidad: 12, unidad: 'und' });
   });
 });

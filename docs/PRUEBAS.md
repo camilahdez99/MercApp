@@ -26,8 +26,9 @@ Los mismos límites están en la app (`LIMITES` en `src/lib/validacion.ts`) y en
 | Código de barras | Opcional; solo dígitos, de 8 a 14. |
 | Todos los textos | Sin caracteres de control (saltos de línea, tabuladores, `\u0000`). Se aceptan tildes, ñ, emojis y signos. |
 | Precio | Mayor que 0 y hasta $100.000.000. Se escribe en formato colombiano (`4.500`, `4.500,50`). Se rechaza `1e9`, `NaN`, `Infinity`, letras y negativos. |
-| Cantidad de producto | Mayor que 0 y hasta 100.000. No se aceptan negativos (`-2`) ni cero. |
-| Cantidad en la lista | Mayor que 0 y hasta 10.000; unidades a comprar de 1 a 999. |
+| Campos de cantidad | Solo números, máximo 3 caracteres (hasta 999). Mientras se escribe se quitan letras, signos y el "-"; el punto se toma como coma decimal. Si la IA lee 1000 g o 1000 ml, se pasa a 1 kg o 1 l. |
+| Cantidad de producto | Mayor que 0 y hasta 999. No se aceptan negativos (`-2`) ni cero. |
+| Cantidad en la lista | Mayor que 0 y hasta 999; unidades a comprar de 1 a 999. |
 | Presupuesto mensual | Mayor que 0 y hasta $1.000.000.000. |
 | Umbral de alerta | 1 % a 90 % en la app; la base acepta hasta 100 %. |
 | Promociones | Descuento entre 0 % y 100 %; el 2x1 no lleva valor; "n por valor" pide 2 a 999 unidades; la fecha final no puede ser anterior a la inicial. |
@@ -40,7 +41,7 @@ Los mismos límites están en la app (`LIMITES` en `src/lib/validacion.ts`) y en
 
 ## 3. Pruebas unitarias (capa 1)
 
-`npm test` corre 346 pruebas en 12 archivos; todas pasan (2026-12-02). Las de validación están en `src/lib/validacion.test.ts` (176 casos), agrupadas por tema: textos, correos, contraseñas, números, códigos y promociones. Incluyen vacío, solo espacios, justo en el límite, límite + 1, 10.000 caracteres, emojis, tildes, inyección SQL, HTML y caracteres de control.
+`npm test` corre 363 pruebas en 12 archivos; todas pasan (2026-12-02). Las de validación están en `src/lib/validacion.test.ts` (193 casos), agrupadas por tema: textos, correos, contraseñas, números, códigos y promociones. Incluyen vacío, solo espacios, justo en el límite, límite + 1, 10.000 caracteres, emojis, tildes, inyección SQL, HTML y caracteres de control.
 
 Las demás pruebas cubren el optimizador de la lista, el comparador, las promociones, la lectura de etiquetas con IA, las alertas, las estadísticas, terminar compra y la exportación.
 
