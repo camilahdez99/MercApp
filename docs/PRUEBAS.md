@@ -35,7 +35,7 @@ Los mismos límites están en la app (`LIMITES` en `src/lib/validacion.ts`) y en
 
 ## 2. Por qué la inyección SQL y el HTML no hacen daño
 
-- **Inyección SQL** (`'; DROP TABLE productos; --`): la app nunca arma SQL con texto del usuario. Supabase (PostgREST) envía los valores como parámetros, así que ese texto se guarda tal cual como nombre de producto y la tabla sigue existiendo (casos T09, T43, T48 y T55).
+- **Inyección SQL** (`'; DROP TABLE productos; --`): la app nunca arma SQL con texto del usuario. Supabase (PostgREST) envía los valores como parámetros, así que ese texto se guarda tal cual como nombre de producto y la tabla sigue existiendo (casos T09, T43, T48 y T58).
 - **HTML o script** (`<script>alert(1)</script>`): React Native muestra el texto, no lo ejecuta. En el PDF exportado el texto se escapa antes de armar el HTML (`src/lib/exportarLista.ts`, probado en `exportarLista.test.ts`).
 - **Identificadores falsos** (`1 OR 1=1` en lugar de un id): la base exige UUID y responde error 22P02 (T42).
 
@@ -47,7 +47,7 @@ Las demás pruebas cubren el optimizador de la lista, el comparador, las promoci
 
 ## 4. Pruebas de robustez de la base (capa 2)
 
-`scripts/97_pruebas_robustez.sql` actúa como un usuario real con sesión iniciada e intenta 54 operaciones malas o malintencionadas, más una comprobación final. Cada caso tiene un código esperado:
+`scripts/97_pruebas_robustez.sql` actúa como un usuario real con sesión iniciada e intenta 57 operaciones malas o malintencionadas, más una comprobación final. Cada caso tiene un código esperado:
 
 - `23514`: lo rechaza una regla CHECK.
 - `22P02` / `22007`: el tipo de dato es inválido.
@@ -61,6 +61,7 @@ El script **revierte todo** al final: no deja datos.
 |---|---|
 | Antes de la migración de límites (2026-12-02) | **29 de 49 pasan** (antes de agregar T49–T54). La base aceptaba nombres vacíos o de 10.000 caracteres, saltos de línea, precios de 1e30 o NaN, presupuestos absurdos y umbrales del 500 %. |
 | Después de la migración (2026-12-02) | **55 de 55 pasan.** |
+| Con el tope de 999 en cantidades (migración `20261202000100_cantidades_hasta_999.sql`) | **58 de 58**: pasaron los 55 anteriores y los 3 nuevos (T55–T57). |
 
 Los casos se agrupan así:
 
@@ -68,7 +69,8 @@ Los casos se agrupan así:
 - Números: T18 a T41.
 - Identificadores y RPC: T42 a T48.
 - Cantidades negativas o en cero: T49 a T54 (por ejemplo, leche con cantidad -2, o 0 unidades a comprar).
-- Comprobación final: T55, la tabla productos sigue existiendo después del intento de inyección.
+- Cantidades de máximo 3 cifras: T55 a T57 (999 se acepta; 1000 se rechaza en producto y en lista).
+- Comprobación final: T58, la tabla productos sigue existiendo después del intento de inyección.
 
 ## 5. Seguridad entre hogares (capa 3)
 

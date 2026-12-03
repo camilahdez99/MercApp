@@ -92,7 +92,11 @@ begin
     ['T51 cantidad en lista -2',                '23514', format('insert into public.lista_items(lista_id,grupo_id,cantidad) values (%L,%L,-2)', l1, g1)],
     ['T52 0 unidades a comprar',                '23514', format('insert into public.lista_items(lista_id,grupo_id,cantidad,unidades_a_comprar) values (%L,%L,1,0)', l1, g1)],
     ['T53 -1 unidades a comprar',               '23514', format('insert into public.lista_items(lista_id,grupo_id,cantidad,unidades_a_comprar) values (%L,%L,1,-1)', l1, g1)],
-    ['T54 cambiar cantidad existente a -2',     '23514', format('update public.productos set cantidad = -2 where id = %L', p1)]
+    ['T54 cambiar cantidad existente a -2',     '23514', format('update public.productos set cantidad = -2 where id = %L', p1)],
+    -- Cantidades de máximo 3 cifras (hasta 999)
+    ['T55 producto con cantidad 999 (límite)',  '00000', format('insert into public.productos(hogar_id,grupo_id,nombre,cantidad,unidad) values (%L,%L,''Arroz'',999,''g'')', h1, g1)],
+    ['T56 producto con cantidad 1000',          '23514', format('insert into public.productos(hogar_id,grupo_id,nombre,cantidad,unidad) values (%L,%L,''Arroz'',1000,''g'')', h1, g1)],
+    ['T57 cantidad en lista 1000',              '23514', format('insert into public.lista_items(lista_id,grupo_id,cantidad) values (%L,%L,1000)', l1, g1)]
   ];
 
   for i in 1 .. array_length(casos, 1) loop
@@ -115,9 +119,9 @@ begin
   total := total + 1;
   if to_regclass('public.productos') is not null then
     pasan := pasan + 1;
-    res := res || E'\nPASA  T55 la tabla productos sigue existiendo';
+    res := res || E'\nPASA  T58 la tabla productos sigue existiendo';
   else
-    res := res || E'\nFALLA T55 la tabla productos desapareció';
+    res := res || E'\nFALLA T58 la tabla productos desapareció';
   end if;
 
   raise exception 'RESULTADO_REVERTIDO PASA %/%:%', pasan, total, res;

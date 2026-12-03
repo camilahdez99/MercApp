@@ -16,6 +16,7 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
   - `npm test`: 346 de 346.
   - `scripts/97_pruebas_robustez.sql`: 29/49 antes de la migración y 55/55 después.
   - El detalle para el asesor está en `docs/PRUEBAS.md`.
+- **Cantidades de máximo 3 cifras:** los campos de cantidad quitan letras y signos mientras se escribe y cortan a 3 caracteres, también al pegar. Si la IA lee 1000 g o 1000 ml, se pasa a 1 kg o 1 l. La base exige lo mismo con `20261202000100_cantidades_hasta_999.sql`, ya aplicada: cantidad de producto y de lista hasta 999. Script de robustez: 58/58.
 - **Pendiente de la usuaria:** subir a 8 el mínimo de contraseña en Supabase Auth (Providers → Email). Activar "Leaked password protection" es opcional.
 
 ## 2026-11-23 — Cierre de semanas 6 y 7
