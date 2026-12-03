@@ -8,6 +8,7 @@ import { Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/compone
 import { useProductos } from '@/hooks/useProductos';
 import { rutas } from '@/lib/rutas';
 import { colors } from '@/theme/colors';
+import { LIMITES } from '@/lib/validacion';
 
 export default function Productos() {
   const router = useRouter();
@@ -72,6 +73,7 @@ export default function Productos() {
           placeholderTextColor={colors.inkMuted}
           returnKeyType="search"
           autoCorrect={false}
+          maxLength={LIMITES.nombreProducto}
           className="font-normal h-12 rounded-2xl border-2 border-border bg-surface px-4 text-base text-ink"
         />
         <Button title="+ Nuevo producto" variant="secondary" onPress={() => router.push('/productos/nuevo')} />

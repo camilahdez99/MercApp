@@ -9,6 +9,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
 import type { TipoMedida } from '@/types/database.types';
 import type { Grupo } from '@/types/dominio';
+import { LIMITES, validarTexto } from '@/lib/validacion';
 
 type Props = {
   valorId: string | null;
@@ -33,6 +34,8 @@ export function SelectorGrupo({ valorId, onChange, error }: Props) {
   async function crear() {
     const limpio = nombre.trim();
     if (!limpio) return setErrorCrear('Ponle un nombre al grupo, por ejemplo "Arroz blanco".');
+    const errNombre = validarTexto(limpio, { campo: 'el nombre del grupo', max: LIMITES.nombreGrupo, obligatorio: true });
+    if (errNombre) return setErrorCrear(errNombre);
     if (!tipo) return setErrorCrear('Elige cómo se mide: peso, volumen o unidades.');
     if (!hogarActivo?.id) return setErrorCrear('Primero elige un hogar.');
     setGuardando(true);
@@ -83,7 +86,7 @@ export function SelectorGrupo({ valorId, onChange, error }: Props) {
       {creando ? (
         <View className="mt-2 gap-3 rounded-2xl border-2 border-border bg-surface p-4">
           <Text className="text-base font-semibold text-ink">Nuevo grupo</Text>
-          <Field label="Nombre del grupo" value={nombre} onChangeText={setNombre} placeholder="Ej. Arroz blanco" />
+          <Field label="Nombre del grupo" value={nombre} onChangeText={setNombre} placeholder="Ej. Arroz blanco" maxLength={LIMITES.nombreGrupo} />
           <View className="gap-1.5">
             <Text className="text-sm font-medium text-ink">¿Cómo se mide?</Text>
             <View className="flex-row flex-wrap gap-2">

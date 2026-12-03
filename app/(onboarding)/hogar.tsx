@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
 import { Button, Field } from '@/components/ui';
 import { mensajeError } from '@/lib/errores';
+import { LIMITES, normalizarCodigoInvitacion, validarCodigoInvitacion, validarTexto } from '@/lib/validacion';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/providers/AuthProvider';
 import { useToast } from '@/providers/ToastProvider';
@@ -20,9 +21,10 @@ export default function Onboarding() {
 
   async function crearHogar() {
     setError(null);
-    if (!valor.trim()) {
-      setError('Ponle un nombre a tu hogar.');
-      toast.error('Ponle un nombre a tu hogar.');
+    const errNombre = validarTexto(valor, { campo: 'el nombre del hogar', max: LIMITES.nombreHogar, obligatorio: true });
+    if (errNombre) {
+      setError(errNombre);
+      toast.error(errNombre);
       return;
     }
     setCargando(true);
@@ -40,13 +42,14 @@ export default function Onboarding() {
 
   async function unirse() {
     setError(null);
-    if (valor.trim().length < 6) {
-      setError('El código tiene 6 caracteres.');
-      toast.error('El código tiene 6 caracteres.');
+    const errCodigo = validarCodigoInvitacion(valor);
+    if (errCodigo) {
+      setError(errCodigo);
+      toast.error(errCodigo);
       return;
     }
     setCargando(true);
-    const { error } = await supabase.rpc('unirse_hogar', { p_codigo: valor.trim() });
+    const { error } = await supabase.rpc('unirse_hogar', { p_codigo: normalizarCodigoInvitacion(valor) });
     setCargando(false);
     if (error) {
       const msg = mensajeError(error);
@@ -83,6 +86,7 @@ export default function Onboarding() {
               value={valor}
               onChangeText={setValor}
               placeholder="Casa de los Hernández"
+              maxLength={LIMITES.nombreHogar}
               error={error}
               autoFocus
             />
@@ -99,7 +103,7 @@ export default function Onboarding() {
               onChangeText={(t) => setValor(t.toUpperCase())}
               placeholder="A1B2C3"
               autoCapitalize="characters"
-              maxLength={6}
+              maxLength={LIMITES.codigoInvitacion}
               error={error}
               autoFocus
             />

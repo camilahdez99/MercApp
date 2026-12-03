@@ -7,6 +7,7 @@ import { esTipoMedida, esUnidad, leerCantidad, UNIDADES_POR_TIPO } from '@/compo
 import { Button, Field } from '@/components/ui';
 import { useCategorias } from '@/hooks/useGrupos';
 import type { Resultado } from '@/lib/errores';
+import { LIMITES, validarCantidadProducto, validarTexto } from '@/lib/validacion';
 import { useToast } from '@/providers/ToastProvider';
 import type { TipoMedida, Unidad } from '@/types/database.types';
 import type { DatosProducto, Grupo } from '@/types/dominio';
@@ -42,7 +43,7 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
   const [unidad, setUnidad] = useState<Unidad | null>(
     inicial && esUnidad(inicial.unidad) ? inicial.unidad : null
   );
-  const [errores, setErrores] = useState<{ nombre?: string; grupo?: string; cantidad?: string; unidad?: string }>({});
+  const [errores, setErrores] = useState<{ nombre?: string; marca?: string; grupo?: string; cantidad?: string; unidad?: string }>({});
   const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
@@ -65,9 +66,20 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
     const nuevos: typeof errores = {};
     const nombreLimpio = nombre.trim();
     const cant = leerCantidad(cantidad);
-    if (!nombreLimpio) nuevos.nombre = 'Ponle un nombre al producto.';
+    const errNombre = validarTexto(nombreLimpio, {
+      campo: 'el nombre del producto',
+      max: LIMITES.nombreProducto,
+      obligatorio: true,
+    });
+    if (errNombre) nuevos.nombre = errNombre;
+    const errMarca = validarTexto(marca, { campo: 'la marca', max: LIMITES.marca });
+    if (errMarca) nuevos.marca = errMarca;
     if (!grupoId || !tipo) nuevos.grupo = 'Elige un grupo o crea uno nuevo.';
     if (cant === null) nuevos.cantidad = 'Escribe una cantidad mayor que cero.';
+    else {
+      const errCant = validarCantidadProducto(cant);
+      if (errCant) nuevos.cantidad = errCant;
+    }
     if (tipo && !unidad) nuevos.unidad = 'Elige la unidad.';
     setErrores(nuevos);
     setErrorGeneral(null);
@@ -102,9 +114,17 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
           value={nombre}
           onChangeText={setNombre}
           placeholder="Ej. Arroz Diana"
+          maxLength={LIMITES.nombreProducto}
           error={errores.nombre}
         />
-        <Field label="Marca (opcional)" value={marca} onChangeText={setMarca} placeholder="Ej. Diana" />
+        <Field
+          label="Marca (opcional)"
+          value={marca}
+          onChangeText={setMarca}
+          placeholder="Ej. Diana"
+          maxLength={LIMITES.marca}
+          error={errores.marca}
+        />
 
         <SelectorGrupo valorId={grupoId} onChange={elegirGrupo} error={errores.grupo} />
         {nombreCategoria ? (
@@ -118,6 +138,7 @@ export function FormularioProducto({ inicial, textoBoton, onGuardar }: Props) {
             onChangeText={setCantidad}
             placeholder="Ej. 500"
             keyboardType="decimal-pad"
+            maxLength={12}
             error={errores.cantidad}
           />
           <View className="gap-1.5">

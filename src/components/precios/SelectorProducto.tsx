@@ -8,6 +8,7 @@ import { Button, Field } from '@/components/ui';
 import { useProductos } from '@/hooks/useProductos';
 import { colors } from '@/theme/colors';
 import type { Producto } from '@/types/dominio';
+import { LIMITES } from '@/lib/validacion';
 
 const MAX_RESULTADOS = 8;
 
@@ -70,6 +71,7 @@ export function SelectorProducto({ valor, onChange, error }: Props) {
         onChangeText={setTexto}
         placeholder="Busca por nombre. Ej. arroz"
         autoCapitalize="none"
+        maxLength={LIMITES.nombreProducto}
         error={error}
       />
       {sinCatalogo ? (

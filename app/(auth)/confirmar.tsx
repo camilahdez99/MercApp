@@ -6,6 +6,7 @@ import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
 import { Button, Field } from '@/components/ui';
 import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
+import { validarCodigoOtp } from '@/lib/validacion';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -26,8 +27,9 @@ export default function Confirmar() {
       setError('No encontramos el correo. Vuelve a registrarte.');
       return;
     }
-    if (codigo.trim().length !== DIGITOS_CODIGO) {
-      setError(`El código tiene ${DIGITOS_CODIGO} dígitos.`);
+    const errCodigo = validarCodigoOtp(codigo);
+    if (errCodigo) {
+      setError(errCodigo);
       return;
     }
     setCargando(true);

@@ -1,5 +1,6 @@
 import { leerCantidad } from '@/components/productos/unidades';
 import { formatearPrecio } from '@/lib/formato';
+import { LIMITES } from '@/lib/validacion';
 
 // Lógica pura de "Terminar compra": de los ítems de la lista al resumen editable y a lo que recibe la RPC.
 
@@ -122,8 +123,10 @@ export function problemaFila(f: FilaCompra): string | null {
   if (!f.productoId) return 'No sabemos qué producto compraste.';
   if (!f.tiendaId) return 'Elige la tienda.';
   if (f.unidades === null) return 'Las unidades deben ser un número entero mayor que cero.';
+  if (f.unidades > LIMITES.unidadesMax) return `Máximo ${LIMITES.unidadesMax} unidades por producto.`;
   if (f.precioUnitario === null) return 'Falta el precio por unidad.';
-  if (f.subtotal === null) return 'Revisa el subtotal.';
+  if (f.precioUnitario > LIMITES.precioMax) return 'El precio por unidad es demasiado alto.';
+  if (f.subtotal === null || f.subtotal > LIMITES.presupuestoMax) return 'Revisa el subtotal.';
   return null;
 }
 

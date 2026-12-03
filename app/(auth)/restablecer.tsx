@@ -6,6 +6,7 @@ import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
 import { Button, Field } from '@/components/ui';
 import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
+import { LIMITES, validarCodigoOtp, validarContrasenaNueva } from '@/lib/validacion';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -30,12 +31,14 @@ export default function Restablecer() {
       setError('No encontramos el correo. Vuelve a pedir el código.');
       return;
     }
-    if (!verificado && codigo.trim().length !== DIGITOS_CODIGO) {
-      setError(`El código tiene ${DIGITOS_CODIGO} dígitos.`);
+    const errCodigo = verificado ? null : validarCodigoOtp(codigo);
+    if (errCodigo) {
+      setError(errCodigo);
       return;
     }
-    if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+    const errClave = validarContrasenaNueva(password);
+    if (errClave) {
+      setError(errClave);
       return;
     }
     if (password !== confirmacion) {
@@ -113,14 +116,17 @@ export default function Restablecer() {
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            placeholder="Mínimo 6 caracteres"
+            placeholder="Mínimo 8 caracteres"
+            maxLength={LIMITES.contrasenaMax}
           />
+          <Text className="font-normal -mt-2 text-xs text-ink-muted">Mínimo 8 caracteres, con letras y números.</Text>
           <Field
             label="Repite la contraseña"
             value={confirmacion}
             onChangeText={setConfirmacion}
             secureTextEntry
             placeholder="Escríbela otra vez"
+            maxLength={LIMITES.contrasenaMax}
             error={error}
           />
           <Button title="Guardar contraseña" onPress={guardar} loading={cargando} />

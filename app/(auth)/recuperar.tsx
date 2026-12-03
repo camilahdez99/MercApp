@@ -6,6 +6,7 @@ import { PantallaMerqui } from '@/components/marca/PantallaMerqui';
 import { Button, Field } from '@/components/ui';
 import { DIGITOS_CODIGO } from '@/lib/codigo';
 import { mensajeError } from '@/lib/errores';
+import { LIMITES, validarCorreo } from '@/lib/validacion';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 
@@ -18,9 +19,10 @@ export default function Recuperar() {
 
   async function enviar() {
     setError(null);
-    if (!email.trim()) {
-      setError('Escribe tu correo.');
-      toast.error('Escribe tu correo.');
+    const errCorreo = validarCorreo(email);
+    if (errCorreo) {
+      setError(errCorreo);
+      toast.error(errCorreo);
       return;
     }
     setCargando(true);
@@ -52,6 +54,7 @@ export default function Recuperar() {
             keyboardType="email-address"
             autoComplete="email"
             placeholder="tucorreo@ejemplo.com"
+            maxLength={LIMITES.correo}
             error={error}
           />
           <Button title="Enviar código" onPress={enviar} loading={cargando} />

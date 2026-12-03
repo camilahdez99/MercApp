@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 
 import { Button, Field } from '@/components/ui';
 import { mensajeError } from '@/lib/errores';
+import { LIMITES, normalizarCodigoInvitacion, validarCodigoInvitacion, validarTexto } from '@/lib/validacion';
 import { supabase } from '@/lib/supabase';
 import { colors } from '@/theme/colors';
 import { useAuth } from '@/providers/AuthProvider';
@@ -39,7 +40,8 @@ export default function SelectorHogar() {
 
   async function crear() {
     setError(null);
-    if (!valor.trim()) return setError('Ponle un nombre al hogar.');
+    const errNombre = validarTexto(valor, { campo: 'el nombre del hogar', max: LIMITES.nombreHogar, obligatorio: true });
+    if (errNombre) return setError(errNombre);
     setCargando(true);
     const { data, error } = await supabase.rpc('crear_hogar', { p_nombre: valor.trim() });
     setCargando(false);
@@ -57,9 +59,10 @@ export default function SelectorHogar() {
 
   async function unirse() {
     setError(null);
-    if (valor.trim().length < 6) return setError('El código tiene 6 caracteres.');
+    const errCodigo = validarCodigoInvitacion(valor);
+    if (errCodigo) return setError(errCodigo);
     setCargando(true);
-    const { error } = await supabase.rpc('unirse_hogar', { p_codigo: valor.trim() });
+    const { error } = await supabase.rpc('unirse_hogar', { p_codigo: normalizarCodigoInvitacion(valor) });
     setCargando(false);
     if (error) {
       return setError(mensajeError(error));
@@ -117,7 +120,15 @@ export default function SelectorHogar() {
 
       {modo === 'crear' && (
         <View className="gap-4">
-          <Field label="Nombre del hogar" value={valor} onChangeText={setValor} placeholder="Casa de los Hernández" error={error} autoFocus />
+          <Field
+            label="Nombre del hogar"
+            value={valor}
+            onChangeText={setValor}
+            placeholder="Casa de los Hernández"
+            maxLength={LIMITES.nombreHogar}
+            error={error}
+            autoFocus
+          />
           <Button title="Crear" onPress={crear} loading={cargando} />
           <Pressable onPress={() => setModo('lista')} className="self-center">
             <Text className="text-sm font-medium text-primary">Volver</Text>
@@ -133,7 +144,7 @@ export default function SelectorHogar() {
             onChangeText={(t) => setValor(t.toUpperCase())}
             placeholder="A1B2C3"
             autoCapitalize="characters"
-            maxLength={6}
+            maxLength={LIMITES.codigoInvitacion}
             error={error}
             autoFocus
           />

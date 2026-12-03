@@ -8,6 +8,7 @@ import { formatearPresentacion } from '@/components/productos/unidades';
 import { AvisoRecarga, Button, EstadoCarga, EstadoError, EstadoVacio, Screen } from '@/components/ui';
 import { useBuscarComparador } from '@/hooks/useComparador';
 import { colors } from '@/theme/colors';
+import { LIMITES } from '@/lib/validacion';
 
 export type Seleccion = { tipo: 'producto' | 'grupo'; id: string; titulo: string };
 
@@ -104,6 +105,7 @@ export function BuscadorComparar({ onElegir }: { onElegir: (s: Seleccion) => voi
           placeholderTextColor={colors.inkMuted}
           returnKeyType="search"
           autoCorrect={false}
+          maxLength={LIMITES.nombreProducto}
           className="font-normal h-12 rounded-2xl border-2 border-border bg-surface px-4 text-base text-ink"
         />
         <Button title="Ver mis productos" variant="secondary" onPress={() => router.push('/productos')} />

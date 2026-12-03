@@ -7,6 +7,7 @@ import { SelectorProducto } from '@/components/precios/SelectorProducto';
 import { SelectorTienda } from '@/components/precios/SelectorTienda';
 import { Button, Field } from '@/components/ui';
 import type { Resultado } from '@/lib/errores';
+import { validarPrecio } from '@/lib/validacion';
 import { useToast } from '@/providers/ToastProvider';
 import type { Producto, Tienda } from '@/types/dominio';
 
@@ -63,6 +64,10 @@ export function FormularioPrecio({
     if (!tiendaId) nuevos.tienda = 'Elige la tienda donde viste el precio.';
     if (!producto) nuevos.producto = 'Busca y elige el producto.';
     if (valor === null) nuevos.precio = 'Escribe un precio mayor que cero.';
+    else {
+      const errPrecio = validarPrecio(valor);
+      if (errPrecio) nuevos.precio = errPrecio;
+    }
     if (f.tipo === 'invalida') nuevos.fecha = f.error;
     setErrores(nuevos);
     setErrorGeneral(null);
@@ -116,6 +121,7 @@ export function FormularioPrecio({
             value={precio}
             onChangeText={(t) => setPrecio(formatearEntradaPrecio(t))}
             placeholder="Ej. 8.500"
+            maxLength={14}
             keyboardType="decimal-pad"
             error={errores.precio}
           />

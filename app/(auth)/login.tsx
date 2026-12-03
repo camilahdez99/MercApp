@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BotonMarca, CampoMarca } from '@/components/marca/controles';
 import { BurbujaMerqui, Merqui } from '@/components/marca/Merqui';
 import { mensajeError } from '@/lib/errores';
+import { LIMITES, validarContrasenaLogin, validarCorreo } from '@/lib/validacion';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/providers/ToastProvider';
 import { colors } from '@/theme/colors';
@@ -36,10 +37,10 @@ export default function Login() {
     if (cargando) return;
     Keyboard.dismiss();
     setError(null);
-    if (!email.trim() || !password) {
-      const msg = 'Escribe tu correo y contraseña.';
-      setError(msg);
-      toast.error(msg);
+    const msgForm = validarCorreo(email) ?? validarContrasenaLogin(password);
+    if (msgForm) {
+      setError(msgForm);
+      toast.error(msgForm);
       return;
     }
     setCargando(true);
@@ -120,6 +121,7 @@ export default function Login() {
             keyboardType="email-address"
             autoComplete="email"
             placeholder="tucorreo@ejemplo.com"
+            maxLength={LIMITES.correo}
             returnKeyType="next"
             onSubmitEditing={() => claveRef.current?.focus()}
           />
@@ -133,6 +135,7 @@ export default function Login() {
             autoCapitalize="none"
             autoComplete="current-password"
             placeholder="Tu contraseña"
+            maxLength={LIMITES.contrasenaMax}
             returnKeyType="go"
             onSubmitEditing={entrar}
             onFocus={() => setClaveEnfocada(true)}
