@@ -116,10 +116,10 @@ export default function Restablecer() {
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            placeholder="Mínimo 8 caracteres"
+            placeholder="De 8 a 20 caracteres"
             maxLength={LIMITES.contrasenaMax}
           />
-          <Text className="font-normal -mt-2 text-xs text-ink-muted">Mínimo 8 caracteres, con letras y números.</Text>
+          <Text className="font-normal -mt-2 text-xs text-ink-muted">De 8 a 20 caracteres, con letras y números.</Text>
           <Field
             label="Repite la contraseña"
             value={confirmacion}

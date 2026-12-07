@@ -14,8 +14,8 @@ Los mismos límites están en la app (`LIMITES` en `src/lib/validacion.ts`) y en
 
 | Dato | Regla |
 |---|---|
-| Contraseña nueva | 8 a 72 caracteres, con al menos una letra y un número. 72 es el máximo de bytes que acepta Supabase Auth (bcrypt); las tildes y emojis ocupan más de un byte. |
-| Contraseña al iniciar sesión | No vacía y máximo 72 bytes (no se exigen las reglas nuevas para no bloquear cuentas creadas antes). |
+| Contraseña nueva | 8 a 20 caracteres, con al menos una letra y un número. Además no puede pasar de 72 bytes, el máximo que acepta Supabase Auth (bcrypt): con muchos emojis 20 caracteres pueden superarlo. |
+| Contraseña al iniciar sesión | No vacía y máximo 72 bytes. No se exige el tope de 20 ni las reglas nuevas para no bloquear cuentas creadas antes. |
 | Correo | Formato nombre@dominio.tld, máximo 254 caracteres. |
 | Código de confirmación | Exactamente los dígitos del código OTP. |
 | Código de invitación | 6 caracteres A-Z y 0-9 (se pasa a mayúsculas). |
@@ -41,7 +41,7 @@ Los mismos límites están en la app (`LIMITES` en `src/lib/validacion.ts`) y en
 
 ## 3. Pruebas unitarias (capa 1)
 
-`npm test` corre 363 pruebas en 12 archivos; todas pasan (2026-12-02). Las de validación están en `src/lib/validacion.test.ts` (193 casos), agrupadas por tema: textos, correos, contraseñas, números, códigos y promociones. Incluyen vacío, solo espacios, justo en el límite, límite + 1, 10.000 caracteres, emojis, tildes, inyección SQL, HTML y caracteres de control.
+`npm test` corre 365 pruebas en 12 archivos; todas pasan (2026-12-02). Las de validación están en `src/lib/validacion.test.ts` (195 casos), agrupadas por tema: textos, correos, contraseñas, números, códigos y promociones. Incluyen vacío, solo espacios, justo en el límite, límite + 1, 10.000 caracteres, emojis, tildes, inyección SQL, HTML y caracteres de control.
 
 Las demás pruebas cubren el optimizador de la lista, el comparador, las promociones, la lectura de etiquetas con IA, las alertas, las estadísticas, terminar compra y la exportación.
 

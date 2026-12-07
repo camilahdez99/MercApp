@@ -135,7 +135,7 @@ export default function Login() {
             autoCapitalize="none"
             autoComplete="current-password"
             placeholder="Tu contraseña"
-            maxLength={LIMITES.contrasenaMax}
+            maxLength={LIMITES.contrasenaBytesMax}
             returnKeyType="go"
             onSubmitEditing={entrar}
             onFocus={() => setClaveEnfocada(true)}

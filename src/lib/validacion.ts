@@ -15,7 +15,8 @@ export const LIMITES = {
   descripcionPromo: 200,
   correo: 254,
   contrasenaMin: 8,
-  contrasenaMax: 72, // límite de bcrypt en Supabase Auth (bytes)
+  contrasenaMax: 20, // contraseñas nuevas (registro y restablecer)
+  contrasenaBytesMax: 72, // límite de bcrypt en Supabase Auth; se usa al iniciar sesión
   codigoBarrasMin: 8,
   codigoBarrasMax: 14,
   precioMax: 100_000_000, // pesos
@@ -74,17 +75,19 @@ export function validarContrasenaNueva(valor: string | null | undefined): string
   if (!v) return 'Escribe una contraseña.';
   if (largo(v) < LIMITES.contrasenaMin)
     return `La contraseña debe tener al menos ${LIMITES.contrasenaMin} caracteres.`;
-  if (largo(v) > LIMITES.contrasenaMax || bytesUtf8(v) > LIMITES.contrasenaMax)
-    return `La contraseña es muy larga: máximo ${LIMITES.contrasenaMax} caracteres (las tildes y emojis ocupan más espacio).`;
+  if (largo(v) > LIMITES.contrasenaMax)
+    return `La contraseña es muy larga: máximo ${LIMITES.contrasenaMax} caracteres.`;
+  if (bytesUtf8(v) > LIMITES.contrasenaBytesMax)
+    return 'La contraseña tiene demasiados emojis o símbolos especiales. Usa letras y números.';
   if (!/\p{L}/u.test(v) || !/\d/.test(v)) return 'Usa letras y números en tu contraseña.';
   return null;
 }
 
-/** En el login no se exigen reglas nuevas para no bloquear cuentas viejas. */
+/** En el login no se exigen reglas nuevas (ni el tope de 20) para no bloquear cuentas creadas antes. */
 export function validarContrasenaLogin(valor: string | null | undefined): string | null {
   const v = valor ?? '';
   if (!v) return 'Escribe tu contraseña.';
-  if (bytesUtf8(v) > LIMITES.contrasenaMax) return 'Esa contraseña es muy larga. Revisa que sea la correcta.';
+  if (bytesUtf8(v) > LIMITES.contrasenaBytesMax) return 'Esa contraseña es muy larga. Revisa que sea la correcta.';
   return null;
 }
 

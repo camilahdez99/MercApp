@@ -40,7 +40,8 @@ describe('LIMITES (deben coincidir con las restricciones de la base de datos)', 
       descripcionPromo: 200,
       correo: 254,
       contrasenaMin: 8,
-      contrasenaMax: 72,
+      contrasenaMax: 20,
+      contrasenaBytesMax: 72,
       codigoBarrasMin: 8,
       codigoBarrasMax: 14,
       precioMax: 100_000_000,
@@ -227,19 +228,24 @@ describe('validarContrasenaNueva', () => {
     expect(validarContrasenaNueva('')).not.toBeNull();
     expect(validarContrasenaNueva(null)).not.toBeNull();
   });
-  it('72 caracteres exactos (ASCII) es válida', () => {
-    expect(validarContrasenaNueva('a1'.repeat(36))).toBeNull();
+  it('20 caracteres exactos es válida', () => {
+    expect(validarContrasenaNueva('a1'.repeat(10))).toBeNull();
   });
-  it('73 caracteres se rechaza', () => {
-    expect(validarContrasenaNueva(`${'a1'.repeat(36)}x`)).toMatch(/muy larga/);
+  it('21 caracteres se rechaza', () => {
+    expect(validarContrasenaNueva(`${'a1'.repeat(10)}x`)).toMatch(/máximo 20/);
   });
-  it('72 caracteres con tildes que superan 72 bytes UTF-8 se rechaza', () => {
-    const clave = `1${'é'.repeat(71)}`;
-    expect([...clave].length).toBe(72);
-    expect(new TextEncoder().encode(clave).length).toBeGreaterThan(72);
-    expect(validarContrasenaNueva(clave)).toMatch(/muy larga/);
+  it('72 caracteres se rechaza', () => {
+    expect(validarContrasenaNueva('a1'.repeat(36))).toMatch(/máximo 20/);
   });
-  it('con tildes que caben en 72 bytes es válida', () => {
+  it('20 caracteres con tildes es válida (caben en 72 bytes)', () => {
+    expect(validarContrasenaNueva(`1${'é'.repeat(19)}`)).toBeNull();
+  });
+  it('20 emojis superan los 72 bytes de Supabase y se rechaza', () => {
+    const clave = `a1${'🍎'.repeat(18)}`;
+    expect([...clave].length).toBe(20);
+    expect(validarContrasenaNueva(clave)).toMatch(/emojis/);
+  });
+  it('con tildes y ñ es válida', () => {
     expect(validarContrasenaNueva('Contraseña1ñ')).toBeNull();
   });
   it('los espacios al inicio cuentan para el largo mínimo', () => {
