@@ -17,14 +17,14 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
   - `scripts/97_pruebas_robustez.sql`: 29/49 antes de la migración y 55/55 después.
   - El detalle para el asesor está en `docs/PRUEBAS.md`.
 - **Cantidades de máximo 3 cifras:** los campos de cantidad quitan letras y signos mientras se escribe y cortan a 3 caracteres, también al pegar. Si la IA lee 1000 g o 1000 ml, se pasa a 1 kg o 1 l. La base exige lo mismo con `20261202000100_cantidades_hasta_999.sql`, ya aplicada: cantidad de producto y de lista hasta 999. Script de robustez: 58/58.
-- **Pendiente de la usuaria:** subir a 8 el mínimo de contraseña en Supabase Auth (Providers → Email). Activar "Leaked password protection" es opcional.
+- **Pendiente en el panel:** subir a 8 el mínimo de contraseña en Supabase Auth (Providers → Email). Activar "Leaked password protection" es opcional.
 
 ## 2026-11-23 — Cierre de semanas 6 y 7
 **Entregable:** medición del acierto de la IA con fotos reales y semana 7 completa (promociones, alertas, lista compartida, terminar compra, presupuesto y estadísticas).
 **Estado:** semanas 6 y 7 cerradas con sus criterios de salida comprobados en vivo. Siguen una semana atrasadas respecto al cronograma.
 
 ### Hecho
-- **Migraciones de la semana 7**, corridas por la usuaria en el SQL Editor el 2026-11-19 y probadas en una transacción que se deshizo:
+- **Migraciones de la semana 7**, corridas en el SQL Editor el 2026-11-19 y probadas en una transacción que se deshizo:
   - `alertas_en_la_base`: las alertas se generan con triggers en `precios` y `promociones`, más un `pg_cron` diario para "promo por vencer". Ya no usan pg_net ni Vault y respetan `alertas_config` (sin fila = activa, umbral 10 %). `v_promociones_vigentes` usa la fecha de Bogotá.
   - `terminar_compra`: RPC transaccional que crea `compras` y `compra_items` por tienda, calcula el ahorro frente a la tienda de referencia y cierra la lista. `v_estadisticas_mes` agrupa por mes de Bogotá.
 - **Cuatro ramas unidas a `main`:**
@@ -51,7 +51,7 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 - Reintentar las fotos 11, 19 y 20 cuando haya cupo de Gemini.
 - La semana 8 pide medir con ≥50 fotos; el cupo gratis de Gemini se agota rápido, así que conviene repartir la medición en varios días.
 - **"Terminar compra" sin optimizar:** si la lista no se optimizó y el ítem no tiene producto preferido, no deja elegir el producto y lo deja fuera. Hay que optimizar antes; conviene permitir elegirlo ahí.
-- **Datos de prueba en "mi casa":** precio de leche $4.300, compra de $4.300, promo 2x1 de leche en Éxito, alertas, el precio de arroz de la semana 6 y unas 23 fotos de prueba en el bucket `etiquetas` que quedaron antes de la corrección. Se borran si la usuaria lo aprueba.
+- **Datos de prueba en "mi casa":** precio de leche $4.300, compra de $4.300, promo 2x1 de leche en Éxito, alertas, el precio de arroz de la semana 6 y unas 23 fotos de prueba en el bucket `etiquetas` que quedaron antes de la corrección. Falta borrarlos.
 - Aviso en "Optimizar" cuando la lista supera lo que queda del presupuesto (APP_FLOW §8).
 - Probar en un celular la cámara y "Compartir o imprimir lista".
 
@@ -67,7 +67,7 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 
 ### Hecho
 - Rediseño con Merqui unido a `main` (`22d1fa0`), solo local.
-- API key de Gemini guardada por la usuaria como secreto `GEMINI_API_KEY` de Edge Functions.
+- API key de Gemini guardada como secreto `GEMINI_API_KEY` de Edge Functions.
 - **Semana 6 implementada** (tres ramas en paralelo, unidas a `main`):
   - Foto → confirmación → precio: `app/(tabs)/escanear.tsx`, `app/precios/confirmar-foto.tsx`, `src/hooks/useLecturaEtiqueta.ts`. Cámara o galería, compresión a 1600 px, subida al bucket `etiquetas`, punto de confianza por campo, tienda y producto sugeridos, fecha del EXIF. Si la IA falla, formulario a mano sin perder la foto; si se cancela, la foto se borra.
   - Edge Function `leer-etiqueta` (modelo `gemini-3.6-flash`, salida JSON con esquema, confianza propia además de la del modelo, un reintento si Gemini responde 503). Contrato en `supabase/functions/_shared/etiqueta.ts`.
@@ -145,7 +145,7 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 - **Confirmación por código (OTP) en vez de enlace:** nueva pantalla `app/(auth)/confirmar.tsx` (código de 6 dígitos → `supabase.auth.verifyOtp({ type: 'signup' })`, con reenviar). El registro, al no haber sesión, manda a `/(auth)/confirmar` con el correo. Login detecta "correo sin confirmar" y también lleva ahí.
 - **Mensajes claros** en login / registro / recuperar / onboarding de hogar: "¡Bienvenido!", "Correo o contraseña incorrectos", "Ese correo ya tiene cuenta", "¡Hogar creado!", "¡Te uniste al hogar!", etc. Verificado en web (toast de error y pantalla de código renderizan); typecheck en verde.
 
-**Pendiente (dashboard, lo hace la usuaria):** para que el código llegue, la plantilla de correo **"Confirm signup"** debe incluir `{{ .Token }}` (hoy solo trae el enlace). Durante pruebas hay límite de correos/hora y 429 en el endpoint de auth por tanto ensayo.
+**Pendiente (en el dashboard):** para que el código llegue, la plantilla de correo **"Confirm signup"** debe incluir `{{ .Token }}` (hoy solo trae el enlace). Durante pruebas hay límite de correos/hora y 429 en el endpoint de auth por tanto ensayo.
 
 ## 2026-10-26 — Semana 3 (19 al 25 de octubre)
 **Entregable de la semana:** Creación de la base de datos y del registro de usuarios.
@@ -179,7 +179,7 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 ### Hecho hoy
 - FTG con prototipos: nueva sección "PROTOTIPOS DE PANTALLAS:" antes de REFERENCIAS, con el formato de la FTG (título Arial 14 negrita, texto Arial 11 justificado), dos párrafos de introducción y las 20 pantallas en cuadrícula de 3 por fila. Pasó de 5 a 10 páginas. Guardada como `Desktop/FTG_completa_v3.docx` (la v2 estaba abierta en Word); copia + PDF en `docs/referencias/`.
 - Scripts SQL de Supabase en `scripts/` (01–09 para la semana 3, 10 para alertas en la semana 7, 99 de verificación) + README con orden de ejecución. Validados en PGlite con pruebas de RLS entre hogares. Se corrigió un hueco: los triggers de "mismo hogar" no saltaban con datos invisibles por RLS (ahora `security definer` + `is distinct from`).
-- Proyecto Supabase `dglxvtxsmqzrotumdwan` creado y servidor MCP `supabase` conectado (`.mcp.json`). Revisión de solo lectura (no se cambió nada en la base): el esquema **ya estaba aplicado a mano** (SQL Editor), scripts 01–09 **y también el 10**.
+- Proyecto Supabase `dglxvtxsmqzrotumdwan` creado. Revisión de solo lectura (no se cambió nada en la base): el esquema **ya estaba aplicado a mano** (SQL Editor), scripts 01–09 **y también el 10**.
   - OK: 16 tablas con RLS activa y políticas (1–3 c/u), 4 vistas con `security_invoker=true`, RPC `crear_hogar` / `generar_invitacion` / `unirse_hogar` / `es_miembro` / `es_admin`, 12 categorías, bucket `etiquetas` privado (5 MB, solo imágenes) con política `etiquetas_rw`, Realtime en `lista_items`, `listas` y `notificaciones`, trigger `trg_nuevo_usuario` en `auth.users`.
   - Del script 10 (semana 7) quedaron: `pg_net` y `pg_cron`, `fn_llamar_enviar_alertas`, `fn_revisar_alertas`, trigger `trg_precio_nuevo` en `precios` y cron `revisar-promos-por-vencer` (13:00 UTC, activo). **Vault está vacío** (no hay `url_enviar_alertas` ni `service_role_key`).
   - Historial de migraciones vacío (`list_migrations` = []), porque no se aplicó con migraciones.
@@ -204,7 +204,7 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 **Estado:** completo, salvo la sección 3 del Word (hallazgos con familias), que aportan las estudiantes
 
 ### Hecho hoy
-- Lectura de los docs, el KICKOFF, la FTG y el documento de requerimientos del profesor (copiados en `docs/referencias/`).
+- Lectura de los docs, la FTG y el documento de requerimientos del profesor (copiados en `docs/referencias/`).
 - `git init` en `MercApp` (rama `main`), remoto `origin` = github.com/camilahdez99/MercApp (vacío), `.gitignore`. Sin commits ni push todavía.
 - PRD v2: decisiones de modelo, alcance ajustado al PDF del profesor, trazabilidad con sus 13 módulos, decisiones pendientes.
 - BACKEND_SCHEMA v2: catálogo por hogar, `grupos_equivalencia`, lista por necesidad genérica, `compra_items`, presupuesto, `hogar_activo_id`, promociones con `cantidad_requerida`, vistas `security_invoker`, `fecha_ultimo_cambio`, RLS completa, funciones `crear_hogar`/`generar_invitacion`/`unirse_hogar`, triggers de consistencia, Storage, alertas con Vault, diagrama ER en Mermaid.
@@ -220,7 +220,6 @@ Formato: fecha — semana del cronograma, entregable, estado, hecho, pendiente, 
 - Semana 3 (19–25 oct): crear proyecto Supabase (falta URL y anon key), proyecto Expo, migración del esquema, auth y hogares.
 - Las estudiantes: completar la sección 3 del Word (conversaciones con familias / apps similares) y revisar el documento antes de enviarlo al asesor.
 - Commit inicial y push (cuando las estudiantes lo aprueben).
-- Actualizar el calendario del `KICKOFF_PROMPT.md` (Desktop) con el nuevo cronograma.
 
 ### Decisiones o bloqueos
 - Decidido: Word para el entregable, wireframes en HTML, ER en Mermaid, catálogo por hogar, varios hogares por usuario, sin libra (g/kg/ml/l/und), "und" dividido por cantidad, lista por necesidad genérica, presupuesto simple, tabla compras + compra_items.
